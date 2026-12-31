@@ -86,7 +86,7 @@ s.onload=()=>{
     if("ap.pilots" in d && Array.isArray(d["ap.pilots"])) ap.pilots=d["ap.pilots"];
     if("ap.profile" in d) ap.profile=d["ap.profile"];
     if("profiles" in d && Array.isArray(d["profiles"])) ap.profiles=d["profiles"];
-    draw();
+    if("wind.direction" in d&&d["wind.direction"]!=null)$("awa").textContent=fmtW(d["wind.direction"]);if("wind.speed" in d&&d["wind.speed"]!=null)$("aws").textContent=Number(d["wind.speed"]).toFixed(1);draw();
   });
 };
 document.head.appendChild(s);

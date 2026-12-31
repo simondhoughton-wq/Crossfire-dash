@@ -1,0 +1,109 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Helm</title><style>
+:root{--bg:#fff;--fg:#000;--bd:#000;--mt:#333;--bt:#eee;--au:#008a20;--af:#fff;--st:#d90000;--sf:#fff}
+body.night{--bg:#000;--fg:#ff1e1e;--bd:#800;--mt:#b00;--bt:#180000;--au:#ff1e1e;--af:#000;--st:#2a0000;--sf:#ff1e1e}
+*{box-sizing:border-box;user-select:none;font-family:sans-serif}
+html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;background:var(--bg);color:var(--fg)}
+.grid{display:grid;grid-template-rows:1fr 140px 78px;width:100%;height:100%}
+.main{display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative}
+.pill{display:flex;flex-direction:column;align-items:center;line-height:1.15;font-size:2rem;font-weight:900;letter-spacing:2px;padding:8px 34px;border:3px solid var(--bd);margin-bottom:4px;max-width:96vw;white-space:nowrap}
+.pill.on{background:var(--au);color:var(--af)}
+.pill.off{background:var(--st);color:var(--sf)}
+.row{display:flex;align-items:baseline;justify-content:space-around;width:100%;max-width:920px}
+.box{text-align:center}
+.lbl{font-size:1.1rem;font-weight:800;color:var(--mt)}
+.hdg{font-size:11.5rem;font-weight:900;line-height:.92;font-variant-numeric:tabular-nums}
+.cmd{font-size:9rem;font-weight:800;line-height:.95;font-variant-numeric:tabular-nums}
+.inst{display:grid;grid-template-columns:repeat(4,1fr);border-top:3px solid var(--bd)}
+.cell{display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6px 0 10px;border-right:3px solid var(--bd)}.top{display:flex;justify-content:space-between;width:100%;padding:0 12px;font-size:1.1rem;font-weight:800;color:var(--mt)}
+.cell:last-child{border-right:none}
+.num{font-size:4.6rem;font-weight:900;line-height:.95;font-variant-numeric:tabular-nums}
+.sub{font-size:1.3rem;font-weight:800}
+.bar{display:grid;grid-template-columns:1.25fr 1.15fr 1.15fr 1.25fr .6fr;border-top:3px solid var(--bd)}
+button{padding:0 6px;white-space:nowrap;border:none;border-right:3px solid var(--bd);font-size:1.45rem;font-weight:900;background:var(--bt);color:var(--fg);display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.1}
+button:last-child{border-right:none}
+.pfx{font-size:.78rem;font-weight:800;color:var(--mt);letter-spacing:1px}
+#eng.on{background:var(--st);color:var(--sf)}
+#eng.off{background:var(--au);color:var(--af)}
+.dots{position:absolute;top:10px;right:16px;font-size:.95rem;font-weight:800;color:var(--mt)}
+@media(max-height:500px){.grid{grid-template-rows:minmax(0,1fr) 92px 54px}.pill{display:flex;flex-direction:column;align-items:center;line-height:1.15;font-size:1.35rem;padding:4px 22px;margin-bottom:2px}.lbl{font-size:.85rem}.hdg{font-size:6.8rem}.cmd{font-size:5.4rem}.num{font-size:3.1rem}.top{font-size:.85rem;padding:0 8px}.cell{padding:4px 0 6px}.sub{font-size:.95rem}button{font-size:1.05rem}.pfx{font-size:.65rem}}
+</style></head><body>
+<div class="grid">
+  <div class="main" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})">
+    <a href="index.html" style="position:absolute;top:10px;left:16px;font-size:.95rem;font-weight:800;color:var(--fg);text-decoration:none;border:2px solid var(--bd);padding:2px 8px">MENU</a><div class="dots" id="st">AP:-- | SK:--</div>
+    <div id="pill" class="pill off"><span>STANDBY</span><span>COMPASS</span></div>
+    <div class="row">
+      <div class="box"><div class="lbl">HEADING</div><div class="hdg" id="hdg">---</div></div>
+      <div class="box"><div class="lbl">TARGET</div><div class="cmd" id="cmd">---</div></div>
+    </div>
+  </div>
+  <div class="inst">
+    <div class="cell"><div class="top"><span>AWA</span><span>deg</span></div><div class="num" id="awa">--</div></div>
+    <div class="cell"><div class="top"><span>AWS</span><span>kn</span></div><div class="num" id="aws">--.-</div></div>
+    <div class="cell"><div class="top"><span>SOG</span><span>kn</span></div><div class="num" id="sog">--.-</div></div>
+    <div class="cell"><div class="top"><span>STW</span><span>kn</span></div><div class="num" id="stw">--.-</div></div>
+  </div>
+  <div class="bar">
+    <button id="eng" class="off" onclick="tog()">ENGAGE AUTO</button>
+    <button onclick="cyc()"><span class="pfx">MODE</span><span id="mod">COMPASS</span></button>
+    <button onclick="cycPlt()"><span class="pfx">PILOT</span><span id="plt">---</span></button>
+    <button onclick="cycPrf()"><span class="pfx">GAIN</span><span id="prf">---</span></button>
+    <button onclick="document.body.classList.toggle('night')">NIGHT</button>
+  </div>
+</div>
+<script>
+const SK_IP="10.42.0.1", TP_IP="10.42.0.60", KN=1.943844;
+let ap={enabled:false,heading:null,heading_command:null,mode:"compass",pilot:"",pilots:[],profile:"",profiles:[]}, apOk=0, skOk=0, sock=null;
+const $=id=>document.getElementById(id);
+const conn=()=>{$("st").textContent=`AP:${apOk?"OK":"ERR"} | SK:${skOk?"OK":"ERR"}`};
+const fmtW=d=>{let a=Math.round(d);if(a>180)a-=360;return(a>0?"S ":a<0?"P ":"")+Math.abs(a)+"\u00B0"};
+function draw(){
+  const m=(ap.mode||"compass").toUpperCase();
+  const pt=(ap.pilot||"").toUpperCase();
+  const pr=(ap.profile||"").toUpperCase();
+  $("mod").textContent=m;
+  $("plt").textContent=pt||"---";
+  $("prf").textContent=pr||"---";
+  $("pill").innerHTML="<span>"+(ap.enabled?"AUTO":"STANDBY")+"</span><span>"+m+(pr?" - "+pr:"")+"</span>";
+  $("pill").className="pill "+(ap.enabled?"on":"off");
+  $("eng").textContent=ap.enabled?"STANDBY":"ENGAGE AUTO";
+  $("eng").className=ap.enabled?"on":"off";
+  $("hdg").textContent=ap.heading!=null?String(Math.round(ap.heading)).padStart(3,"0")+"\u00B0":"---";
+  $("cmd").textContent=ap.heading_command!=null?String(Math.round(ap.heading_command)).padStart(3,"0")+"\u00B0":"---";
+}
+const s=document.createElement("script");
+s.src=`http://${TP_IP}:8000/socket.io/socket.io.js`;
+s.onload=()=>{
+  sock=io(`http://${TP_IP}:8000`,{transports:["websocket","polling"]});
+  sock.on("connect",()=>{apOk=1;conn();sock.emit("pypilot",'watch={"ap.enabled":0,"ap.heading":0.2,"ap.heading_command":0,"ap.mode":0,"ap.pilot":0,"ap.pilots":0,"ap.profile":0,"profiles":0,"wind.direction":0.25,"wind.speed":0.5,"truewind.direction":0.25,"truewind.speed":0.5}')});
+  sock.on("disconnect",()=>{apOk=0;conn()});
+  sock.on("pypilot",msg=>{
+    const d=typeof msg==="string"?JSON.parse(msg):msg;
+    if("ap.enabled" in d) ap.enabled=d["ap.enabled"];
+    if("ap.heading" in d) ap.heading=d["ap.heading"];
+    if("ap.heading_command" in d) ap.heading_command=d["ap.heading_command"];
+    if("ap.mode" in d) ap.mode=d["ap.mode"];
+    if("ap.pilot" in d) ap.pilot=d["ap.pilot"];
+    if("ap.pilots" in d && Array.isArray(d["ap.pilots"])) ap.pilots=d["ap.pilots"];
+    if("ap.profile" in d) ap.profile=d["ap.profile"];
+    if("profiles" in d && Array.isArray(d["profiles"])) ap.profiles=d["profiles"];
+    draw();
+  });
+};
+document.head.appendChild(s);
+const send=(k,v)=>{if(sock&&apOk)sock.emit("pypilot",k+"="+JSON.stringify(v))};
+function tog(){if(!ap.enabled&&ap.heading!=null)send("ap.heading_command",Math.round(ap.heading));send("ap.enabled",!ap.enabled)}
+function cyc(){const ms=["compass","wind","true wind","gps"];send("ap.mode",ms[(ms.indexOf(ap.mode)+1)%4])}
+function cycPlt(){const list=ap.pilots.length?ap.pilots:["basic","wind","learning"];const i=list.indexOf(ap.pilot);send("ap.pilot",list[(i+1)%list.length])}
+function cycPrf(){if(!ap.profiles.length)return;const i=ap.profiles.indexOf(ap.profile);send("ap.profile",ap.profiles[(i+1)%ap.profiles.length])}
+const map={
+  "navigation.speedOverGround":v=>$("sog").textContent=(v*KN).toFixed(1),
+  "navigation.speedThroughWater":v=>$("stw").textContent=(v*KN).toFixed(1)
+};
+function sk(){
+  const ws=new WebSocket(`ws://${SK_IP}:3000/signalk/v1/stream?subscribe=none`);
+  ws.onopen=()=>{skOk=1;conn();ws.send(JSON.stringify({context:"vessels.self",subscribe:Object.keys(map).map(p=>({path:p,period:300}))}))};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.updates)m.updates.forEach(u=>u.values.forEach(v=>{if(v.value!=null&&map[v.path])map[v.path](v.value)}))};
+  ws.onclose=()=>{skOk=0;conn();setTimeout(sk,3000)};
+}
+sk();
+</script></body></html>

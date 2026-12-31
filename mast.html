@@ -81,7 +81,7 @@ el("demoBtn").onclick=e=>{
   e.stopPropagation();demo=!demo;
   el("demoBtn").style.background=demo?"var(--fg)":"";
   el("demoBtn").style.color=demo?"var(--bg)":"";
-  if(demo){setVal("stw","6.8");setVal("sog","6.5");setVal("vmg","4.9");setVal("hdg","187");setVal("awa","34");el("awa-u").textContent="PORT";setVal("tws","14.5");}
+  if(demo){setVal("stw","6.8");setVal("sog","6.5");setVal("vmg","4.9");setVal("hdg","187");setVal("awa","34");el("awa-u").textContent="PORT";setVal("tws","15");}
   else{IDS.forEach(id=>setVal(id,"--"));el("awa-u").textContent="deg";}
 };
 function fmtAwa(rad){let d=Math.round(rad*DEG);while(d>180)d-=360;while(d<-180)d+=360;return d===0?["0","deg"]:[String(Math.abs(d)),d<0?"PORT":"STBD"];}
@@ -95,7 +95,7 @@ function handleMsg(e){
     else if(v.path==="performance.velocityMadeGood"){hasVmg=true;setVal("vmg",(v.value*KT).toFixed(1));}
     else if(v.path==="navigation.headingMagnetic")setVal("hdg",fmtHdg(v.value));
     else if(v.path==="environment.wind.angleApparent"){awaRad=v.value;const[a,uTxt]=fmtAwa(awaRad);setVal("awa",a);el("awa-u").textContent=uTxt;}
-    else if(v.path==="environment.wind.speedTrue")setVal("tws",(v.value*KT).toFixed(1));
+    else if(v.path==="environment.wind.speedTrue")setVal("tws",String(Math.round(v.value*KT)));
   }
   if(!hasVmg&&stw!=null&&awaRad!=null)setVal("vmg",(stw*Math.cos(awaRad)*KT).toFixed(1));
 }

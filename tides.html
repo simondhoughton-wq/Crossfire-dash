@@ -30,7 +30,7 @@ body.dark input,body.night input{color-scheme:dark}
 <option value="mana">MANA MARINA (LINZ)</option>
 <option value="french">FRENCH PASS (LINZ)</option>
 </select><div style="display:flex;gap:6px"><button class="btn" style="padding:8px 12px" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})">FULL</button><button class="btn" style="padding:8px 12px" onclick="const c=document.body.classList;if(c.contains('night'))c.remove('night');else if(c.contains('dark')){c.remove('dark');c.add('night')}else c.add('dark')">THEME</button></div></div><div class="dbar"><button class="btn" style="padding:8px 14px" onclick="stepDay(-1)">◀</button><input type="date" id="dt" onchange="setDay(this.value)"><button class="btn on" id="b-now" style="padding:8px 12px" onclick="setDay('')">NOW</button><button class="btn" style="padding:8px 14px" onclick="stepDay(1)">▶</button></div><div class="hero"><div><div class="lbl" id="dir">LOADING...</div><div class="big" id="now">--.-m</div><div class="sub" id="sub">LINZ 2027-28</div></div><div style="text-align:right"><div class="lbl" id="nlbl">NEXT TURN</div><div class="val" id="nxt">--:--</div><div class="sub" id="cnt">---</div></div></div><div class="grid" id="list"></div><script>
-let mode="picton",selDay="",D={picton:[],long:[],tory:[],jackson:[],strait:[],wgtn:[],mana:[],french:[]};
+let mode=localStorage.getItem("tideMode")||"picton",selDay="",D={picton:[],long:[],tory:[],jackson:[],strait:[],wgtn:[],mana:[],french:[]};
 const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 function parseCsv(txt,isTory){
 const out=[];
@@ -58,7 +58,7 @@ D.long=(await load(["long2027.csv","long2028.csv"],false)).map(x=>({...x,flow:x.
 D.jackson=D.picton.map(x=>({t:new Date(x.t.getTime()+130*60000),d:x.type==="Low"?"WEST-GOING":"EAST-GOING",sub:x.type==="Low"?"FLOODING NW into SOUND":"EBBING SE to COOK STRAIT"}));
 render();
 }
-function setMode(m){mode=m;document.getElementById("loc").value=m;render();}
+function setMode(m){mode=m;localStorage.setItem("tideMode",m);document.getElementById("loc").value=m;render();}
 function setDay(v){const today=isoDay(new Date());selDay=(!v||v===today)?"":v;document.getElementById("dt").value=selDay||today;document.getElementById("b-now").classList.toggle("on",!selDay);render();}
 function stepDay(delta){const base=new Date((selDay||isoDay(new Date()))+"T12:00:00");base.setDate(base.getDate()+delta);setDay(isoDay(base));}
 function render(){
@@ -115,5 +115,5 @@ c.innerHTML=`<div class="lbl">${lbl}</div><div class="val">${val}</div><div clas
 box.appendChild(c);
 });
 }
-init();setInterval(render,60000);
+document.getElementById("loc").value=mode;init();setInterval(render,60000);
 </script></body></html>

@@ -8,6 +8,7 @@ body.night{--bg:#000;--card:#090000;--bdr:#3a0000;--txt:#ff2a2a;--mut:#991b1b;--
 body{background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;padding:10px;gap:8px}
 .top,.hero,.dbar{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+select.loc{background:var(--card);color:var(--txt);border:1px solid var(--bdr);border-radius:10px;padding:8px 10px;font-weight:800;font-size:14px;max-width:58vw}
 .btn{background:var(--card);border:1px solid var(--bdr);color:var(--txt);padding:8px 4px;border-radius:10px;font-weight:700;text-decoration:none;font-size:11px;text-align:center}
 .btn.on{background:var(--act);color:var(--actTxt);border-color:var(--act)}
 .dbar input{flex:1;background:var(--card);border:1px solid var(--bdr);color:var(--txt);padding:6px 10px;border-radius:10px;font:700 13px system-ui,sans-serif;text-align:center}
@@ -19,8 +20,17 @@ body.dark input,body.night input{color-scheme:dark}
 .val{font-size:25px;font-weight:800;margin:4px 0}
 .sub{font-size:13px;color:var(--mut);font-weight:600}
 </style></head><body>
-<div class="top"><div style="font-size:15px;font-weight:800" id="hdr">PICTON</div><div style="display:flex;gap:6px"><button class="btn" style="padding:8px 12px" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})">FULL</button><button class="btn" style="padding:8px 12px" onclick="const c=document.body.classList;if(c.contains('night'))c.remove('night');else if(c.contains('dark')){c.remove('dark');c.add('night')}else c.add('dark')">THEME</button></div></div><div class="tabs"><button class="btn on" id="t-picton" onclick="setMode('picton')">PICTON</button><button class="btn" id="t-long" onclick="setMode('long')">LONG IS</button><button class="btn" id="t-tory" onclick="setMode('tory')">TORY</button><button class="btn" id="t-jackson" onclick="setMode('jackson')">JACKSON</button><button class="btn" id="t-wgtn" onclick="setMode('wgtn')">WGTN</button><button class="btn" id="t-mana" onclick="setMode('mana')">MANA</button><button class="btn" id="t-french" onclick="setMode('french')">FRENCH</button></div><div class="dbar"><button class="btn" style="padding:8px 14px" onclick="stepDay(-1)">◀</button><input type="date" id="dt" onchange="setDay(this.value)"><button class="btn on" id="b-now" style="padding:8px 12px" onclick="setDay('')">NOW</button><button class="btn" style="padding:8px 14px" onclick="stepDay(1)">▶</button></div><div class="hero"><div><div class="lbl" id="dir">LOADING...</div><div class="big" id="now">--.-m</div><div class="sub" id="sub">LINZ 2027-28</div></div><div style="text-align:right"><div class="lbl" id="nlbl">NEXT TURN</div><div class="val" id="nxt">--:--</div><div class="sub" id="cnt">---</div></div></div><div class="grid" id="list"></div><script>
-let mode="picton",selDay="",D={picton:[],long:[],tory:[],jackson:[],wgtn:[],mana:[],french:[]};
+<div class="top"><select class="loc" id="loc" onchange="setMode(this.value)">
+<option value="picton">PICTON (LINZ)</option>
+<option value="long">LONG ISLAND (LINZ)</option>
+<option value="tory">TORY CHANNEL (LINZ)</option>
+<option value="jackson">CAPE JACKSON (EST.)</option>
+<option value="strait">COOK STRAIT (REF WGTN)</option>
+<option value="wgtn">WELLINGTON (LINZ)</option>
+<option value="mana">MANA MARINA (LINZ)</option>
+<option value="french">FRENCH PASS (LINZ)</option>
+</select><div style="display:flex;gap:6px"><button class="btn" style="padding:8px 12px" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})">FULL</button><button class="btn" style="padding:8px 12px" onclick="const c=document.body.classList;if(c.contains('night'))c.remove('night');else if(c.contains('dark')){c.remove('dark');c.add('night')}else c.add('dark')">THEME</button></div></div><div class="dbar"><button class="btn" style="padding:8px 14px" onclick="stepDay(-1)">◀</button><input type="date" id="dt" onchange="setDay(this.value)"><button class="btn on" id="b-now" style="padding:8px 12px" onclick="setDay('')">NOW</button><button class="btn" style="padding:8px 14px" onclick="stepDay(1)">▶</button></div><div class="hero"><div><div class="lbl" id="dir">LOADING...</div><div class="big" id="now">--.-m</div><div class="sub" id="sub">LINZ 2027-28</div></div><div style="text-align:right"><div class="lbl" id="nlbl">NEXT TURN</div><div class="val" id="nxt">--:--</div><div class="sub" id="cnt">---</div></div></div><div class="grid" id="list"></div><script>
+let mode="picton",selDay="",D={picton:[],long:[],tory:[],jackson:[],strait:[],wgtn:[],mana:[],french:[]};
 const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 function parseCsv(txt,isTory){
 const out=[];
@@ -48,20 +58,19 @@ D.long=(await load(["long2027.csv","long2028.csv"],false)).map(x=>({...x,flow:x.
 D.jackson=D.picton.map(x=>({t:new Date(x.t.getTime()+130*60000),d:x.type==="Low"?"WEST-GOING":"EAST-GOING",sub:x.type==="Low"?"FLOODING NW into SOUND":"EBBING SE to COOK STRAIT"}));
 render();
 }
-function setMode(m){mode=m;["picton","long","tory","jackson","wgtn"].forEach(k=>document.getElementById("t-"+k).classList.toggle("on",k===m));render();}
+function setMode(m){mode=m;document.getElementById("loc").value=m;render();}
 function setDay(v){const today=isoDay(new Date());selDay=(!v||v===today)?"":v;document.getElementById("dt").value=selDay||today;document.getElementById("b-now").classList.toggle("on",!selDay);render();}
 function stepDay(delta){const base=new Date((selDay||isoDay(new Date()))+"T12:00:00");base.setDate(base.getDate()+delta);setDay(isoDay(base));}
 function render(){
 const now=new Date(),fmt=t=>t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),ev=D[mode];
-const titles={picton:"PICTON (LINZ 2027-28)",long:"LONG ISLAND (LINZ 2027-28-28)",tory:"TORY CHANNEL",jackson:"CAPE JACKSON (EST.)",wgtn:"WELLINGTON (LINZ 2027-28)",mana:"MANA MARINA (LINZ 2027-28)",french:"FRENCH PASS (LINZ 2027-29)"};
-document.getElementById("hdr").textContent=titles[mode];
+const titles={picton:"LINZ 2027-28",long:"LINZ 2027-28",tory:"LINZ 2027-29",jackson:"PICTON +2H10M (EST.)",strait:"REF HW/LW WELLINGTON (EST.)",wgtn:"LINZ 2027-28",mana:"LINZ 2027-28",french:"LINZ 2027-29"};
 document.getElementById("dt").value=selDay||isoDay(now);
 const dayEv=selDay?ev.filter(x=>isoDay(x.t)===selDay):[];
 const prev=[...ev].reverse().find(x=>x.t<=now),next=ev.find(x=>x.t>now);
 if(selDay){
 document.getElementById("nlbl").textContent="FIRST EVENT";
 document.getElementById("sub").textContent=selDay;
-if(mode==="picton"||mode==="wgtn"||mode==="long"){
+if(mode==="picton"||mode==="wgtn"||mode==="long"||mode==="mana"){
 const vs=dayEv.map(x=>x.v);
 document.getElementById("dir").textContent="DAILY RANGE";
 document.getElementById("now").textContent=vs.length?`${Math.min(...vs).toFixed(2)}-${Math.max(...vs).toFixed(2)}m`:"NO DATA";
@@ -73,7 +82,7 @@ document.getElementById("now").textContent=dayEv.length?"ALL TURNS":"NO DATA";
 document.getElementById("nxt").textContent=dayEv[0]?fmt(dayEv[0].t):"--:--";
 document.getElementById("cnt").textContent=dayEv[0]?(dayEv[0].d==="W"?"INCOMING":dayEv[0].d==="E"?"OUTGOING":dayEv[0].d):"";
 }}
-else if(mode==="picton"||mode==="wgtn"||mode==="long"){
+else if(mode==="picton"||mode==="wgtn"||mode==="long"||mode==="mana"){
 document.getElementById("nlbl").textContent="NEXT TURN";
 if(prev&&next){
 const f=(now-prev.t)/(next.t-prev.t),h=prev.v+(next.v-prev.v)*(1-Math.cos(Math.PI*f))/2;
@@ -84,22 +93,22 @@ document.getElementById("nxt").textContent=`${next.type.toUpperCase()} ${next.v.
 const mins=Math.round((next.t-now)/60000);
 document.getElementById("cnt").textContent=`${fmt(next.t)} (in ${Math.floor(mins/60)}h ${mins%60}m)`;
 }}else{
-document.getElementById("dir").textContent=mode==="tory"?"TORY ENTRANCE STREAM":mode==="french"?"FRENCH PASS STREAM":"CAPE JACKSON STREAM";
-document.getElementById("nlbl").textContent=mode==="tory"?"NEXT SLACK WATER":"NEXT TURN (EST.)";
+document.getElementById("dir").textContent=mode==="tory"?"TORY ENTRANCE STREAM":mode==="french"?"FRENCH PASS STREAM":mode==="strait"?"COOK STRAIT STREAM":"CAPE JACKSON STREAM";
+document.getElementById("nlbl").textContent=(mode==="tory"||mode==="french")?"NEXT SLACK WATER":"NEXT TURN (EST.)";
 if(prev){
-document.getElementById("now").textContent=mode==="tory"?(prev.d==="W"?"INCOMING":"OUTGOING"):prev.d;
-document.getElementById("sub").textContent=mode==="tory"?(prev.d==="W"?"FLOODING WEST INTO SOUND":"EBBING EAST TO STRAIT"):prev.sub+" (PICTON +2H10M)";
+document.getElementById("now").textContent=mode==="tory"?(prev.d==="W"?"INCOMING":"OUTGOING"):mode==="french"?(prev.d==="SW"?"FLOODING (SW)":"EBBING (NE)"):prev.d;
+document.getElementById("sub").textContent=mode==="tory"?(prev.d==="W"?"FLOODING WEST INTO SOUND":"EBBING EAST TO STRAIT"):mode==="french"?(prev.d==="SW"?"FLOODING SW TO TASMAN":"EBBING NE TO PELORUS"):prev.sub+(mode==="jackson"?" (PICTON +2H10M)":" (REF WGTN)");
 }
 if(next){
 document.getElementById("nxt").textContent=fmt(next.t);
 const mins=Math.round((next.t-now)/60000);
-document.getElementById("cnt").textContent=`in ${Math.floor(mins/60)}h ${mins%60}m -> ${mode==="tory"?(next.d==="W"?"INCOMING":"OUTGOING"):next.d}`;
+document.getElementById("cnt").textContent=`in ${Math.floor(mins/60)}h ${mins%60}m -> ${mode==="tory"?(next.d==="W"?"INCOMING":"OUTGOING"):mode==="french"?(next.d==="SW"?"FLOODING (SW)":"EBBING (NE)"):next.d}`;
 }}
 const box=document.getElementById("list");box.innerHTML="";
 (selDay?dayEv:ev.filter(x=>x.t>=now-1800000).slice(0,6)).forEach(x=>{
 const c=document.createElement("div");c.className="card";
 const dtStr=x.t.toLocaleDateString([],{weekday:'short',day:'numeric'});
-const lbl=mode==="tory"?`SLACK -> ${x.d==="W"?"INCOMING":"OUTGOING"}`:mode==="jackson"?`TURN -> ${x.d}`:`${x.type} TIDE${x.flow?" - "+x.flow:""}`;
+const lbl=(mode==="tory"||mode==="french")?`SLACK -> ${x.d}`:(mode==="jackson"||mode==="strait")?`TURN -> ${x.d}`:`${x.type} TIDE${x.flow?" - "+x.flow:""}`;
 const val=x.v!=null?x.v.toFixed(2)+"m":fmt(x.t);
 const sub=x.v!=null?`${fmt(x.t)} - ${dtStr}`:`${mode==="tory"?(x.d==="W"?"INCOMING (W)":"OUTGOING (E)"):mode==="french"?(x.d==="SW"?"FLOODING (SW)":"EBBING (NE)"):x.d} - ${dtStr}`;
 c.innerHTML=`<div class="lbl">${lbl}</div><div class="val">${val}</div><div class="sub">${sub}</div>`;

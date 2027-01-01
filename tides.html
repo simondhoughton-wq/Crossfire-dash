@@ -29,7 +29,7 @@ body.dark input,body.night input{color-scheme:dark}
 <option value="wgtn">WELLINGTON (LINZ)</option>
 <option value="mana">MANA MARINA (LINZ)</option>
 <option value="french">FRENCH PASS (LINZ)</option>
-</select><div style="display:flex;gap:6px"><button class="btn" style="padding:8px 12px" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})" aria-label="Fullscreen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button><button class="btn" style="padding:8px 12px" onclick="const c=document.body.classList;const n=c.contains('night')?'day':c.contains('dark')?'night':'dark';c.remove('dark','night');if(n!=='day')c.add(n);localStorage.setItem('tideTheme',n)">THEME</button></div></div><div class="dbar"><button class="btn" style="padding:8px 14px" onclick="stepDay(-1)">◀</button><input type="date" id="dt" onchange="setDay(this.value)"><button class="btn on" id="b-now" style="padding:8px 12px" onclick="setDay('')">NOW</button><button class="btn" style="padding:8px 14px" onclick="stepDay(1)">▶</button></div><div class="main"><div class="hero"><div><div class="lbl" id="dir">LOADING...</div><div class="big" id="now">--.-m</div><div class="sub" id="sub">LINZ 2027-28</div><div class="rng"><span class="bar"><i id="rbar" style="width:50%"></i></span><span id="rtxt">--</span></div></div><div style="text-align:right"><div class="lbl" id="nlbl">NEXT TURN</div><div class="val" id="nxt">--:--</div><div class="sub" id="cnt">---</div></div></div><div class="chart"><svg id="chart" style="touch-action:none;cursor:crosshair;width:100%;height:100%;display:block"></svg></div><div class="grid" id="list"></div></div><script>
+</select><div style="display:flex;gap:6px"><button class="btn" style="padding:8px 12px" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})" aria-label="Fullscreen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button><button class="btn" style="padding:8px 12px" onclick="const c=document.body.classList;const n=c.contains('night')?'day':c.contains('dark')?'night':'dark';c.remove('dark','night');if(n!=='day')c.add(n);localStorage.setItem('tideTheme',n)">THEME</button></div></div><div class="dbar"><button class="btn" style="padding:8px 14px" onclick="stepDay(-1)">◀</button><input type="date" id="dt" onchange="setDay(this.value)"><button class="btn on" id="b-now" style="padding:8px 12px" onclick="setDay('')">NOW</button><button class="btn" style="padding:8px 14px" onclick="stepDay(1)">▶</button></div><div class="main"><div class="hero"><div><div class="lbl" id="dir">LOADING...</div><div class="big" id="now">--.-m</div><div class="sub" id="sub">LINZ 2027-29</div><div class="rng"><span class="bar"><i id="rbar" style="width:50%"></i></span><span id="rtxt">--</span></div></div><div style="text-align:right"><div class="lbl" id="nlbl">NEXT TURN</div><div class="val" id="nxt">--:--</div><div class="sub" id="cnt">---</div></div></div><div class="chart"><svg id="chart" style="touch-action:none;cursor:crosshair;width:100%;height:100%;display:block"></svg></div><div class="grid" id="list"></div></div><script>
 let mode=localStorage.getItem("tideMode")||"picton",selDay="",D={picton:[],long:[],tory:[],jackson:[],strait:[],wgtn:[],mana:[],french:[]};
 const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 function parseCsv(txt,isTory){
@@ -49,12 +49,12 @@ return out;
 }
 async function init(){
 const load=async(f,t)=>parseCsv((await Promise.all(f.map(u=>fetch(u).then(r=>r.ok?r.text():"").catch(()=>"")))).join("\n"),t);
-D.picton=await load(["picton2027.csv","picton2028.csv"],false);
-D.wgtn=await load(["wellington2027.csv","wellington2028.csv"],false);
-D.mana=await load(["mana2027.csv","mana2028.csv"],false);
+D.picton=await load(["picton2027.csv","picton2028.csv","picton2029.csv"],false);
+D.wgtn=await load(["wellington2027.csv","wellington2028.csv","wellington2029.csv"],false);
+D.mana=await load(["mana2027.csv","mana2028.csv","mana2029.csv"],false);
 D.tory=await load(["tory2027.csv","tory2028.csv","tory2029.csv"],true);
 D.french=await load(["french2027.csv","french2028.csv","french2029.csv"],true);
-D.long=(await load(["long2027.csv","long2028.csv"],false)).map(x=>({...x,flow:x.type==="Low"?"INCOMING (SW)":"OUTGOING (NE)"}));
+D.long=(await load(["long2027.csv","long2028.csv","long2029.csv"],false)).map(x=>({...x,flow:x.type==="Low"?"INCOMING (SW)":"OUTGOING (NE)"}));
 D.jackson=D.picton.map(x=>({t:new Date(x.t.getTime()+130*60000),d:x.type==="Low"?"WEST-GOING":"EAST-GOING",sub:x.type==="Low"?"FLOODING NW TOWARDS PELORUS SOUND":"EBBING SE TOWARDS QUEEN CHARLOTTE SOUND"}));
 D.strait=D.wgtn.map(x=>({t:new Date(x.t.getTime()),v:null,d:x.type==="High"?"NORTH WEST":"SOUTH EAST",sub:x.type==="High"?"SET NW TOWARD MANA / KAPITI":"SET SE TOWARD CAPE CAMPBELL"}));
 render();
@@ -99,7 +99,7 @@ const r=avg(i),p=Math.max(0,Math.round((r-b[0])/(b[1]-b[0])*100));
 return{p,r,up:r>=avg(i-4)};}
 function render(){
 const now=new Date(),fmt=t=>t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),ev=D[mode];
-const titles={picton:"LINZ 2027-28",long:"LINZ 2027-28",tory:"LINZ 2027-29",jackson:"PICTON +2H10M (EST.)",strait:"REF HW/LW WELLINGTON (EST.)",wgtn:"LINZ 2027-28",mana:"LINZ 2027-28",french:"LINZ 2027-29"};
+const titles={picton:"LINZ 2027-29",long:"LINZ 2027-29",tory:"LINZ 2027-29",jackson:"PICTON +2H10M (EST.)",strait:"REF HW/LW WELLINGTON (EST.)",wgtn:"LINZ 2027-29",mana:"LINZ 2027-29",french:"LINZ 2027-29"};
 document.getElementById("dt").value=selDay||isoDay(now);
 const dayEv=selDay?ev.filter(x=>isoDay(x.t)===selDay):[];
 const prev=[...ev].reverse().find(x=>x.t<=now),next=ev.find(x=>x.t>now);

@@ -1,0 +1,17 @@
+{
+  "name": "QCSTide",
+  "short_name": "QCSTide",
+  "start_url": "./tides.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./tide-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

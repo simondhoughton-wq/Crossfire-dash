@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Tides — Marlborough & Wellington</title>
+<title>Tides</title>
 <style>
-:root{--bg:#f4f6f9;--card:#ffffff;--bdr:#cbd5e1;--txt:#0f172a;--mut:#475569;--act:#0f172a;--actTxt:#ffffff}
+:root{--bg:#f4f6f9;--card:#fff;--bdr:#cbd5e1;--txt:#0f172a;--mut:#475569;--act:#0f172a;--actTxt:#fff}
 body.dark{--bg:#060c14;--card:#0f1926;--bdr:#1d3048;--txt:#eef4fb;--mut:#7c95b3;--act:#22c55e;--actTxt:#000}
 body.night{--bg:#000;--card:#090000;--bdr:#3a0000;--txt:#ff2a2a;--mut:#991b1b;--act:#ff2a2a;--actTxt:#000}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;padding:10px;gap:8px}
 .top,.hero{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.btn{background:var(--card);border:1px solid var(--bdr);color:var(--txt);padding:8px 6px;border-radius:10px;font-weight:700;text-decoration:none;font-size:12px;text-align:center}
+.btn{background:var(--card);border:1px solid var(--bdr);color:var(--txt);padding:8px 4px;border-radius:10px;font-weight:700;text-decoration:none;font-size:12px;text-align:center}
 .btn.on{background:var(--act);color:var(--actTxt);border-color:var(--act)}
 .hero,.card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:14px}
 .big{font-size:38px;font-weight:900;line-height:1.05}
@@ -69,11 +69,7 @@ async function init(){
   D.jackson=D.picton.map(x=>({t:new Date(x.t.getTime()+130*60000),d:x.type==="Low"?"WEST-GOING":"EAST-GOING",sub:x.type==="Low"?"FLOODING NW INTO SOUND":"EBBING SE TO COOK STRAIT"}));
   render();
 }
-function setMode(m){
-  mode=m;
-  ["picton","long","tory","jackson","wgtn"].forEach(k=>document.getElementById("t-"+k).classList.toggle("on",k===m));
-  render();
-}
+function setMode(m){mode=m;["picton","long","tory","jackson","wgtn"].forEach(k=>document.getElementById("t-"+k).classList.toggle("on",k===m));render();}
 function render(){
   const now=new Date(),fmt=t=>t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),ev=D[mode];
   const titles={picton:"PICTON (LINZ 2027)",long:"LONG ISLAND (EST.)",tory:"TORY CHANNEL",jackson:"CAPE JACKSON (EST.)",wgtn:"WELLINGTON (LINZ 2027)"};
@@ -92,30 +88,14 @@ function render(){
     }
     document.getElementById("list").innerHTML=ev.filter(x=>x.t>=now-1800000).slice(0,6).map(x=>`<div class="card"><div class="lbl">${x.type} TIDE${x.flow?" • "+x.flow:""}</div><div class="val">${x.v.toFixed(2)}m</div><div class="sub">${fmt(x.t)} - ${x.t.toLocaleDateString([],{weekday:'short',day:'numeric'})}</div></div>`).join("");
   }else if(mode==="tory"){
-    document.getElementById("dir").textContent="TORY ENTRANCE STREAM";
-    document.getElementById("nlbl").textContent="NEXT SLACK WATER";
-    if(prev){
-      document.getElementById("now").textContent=prev.d==="W"?"INCOMING":"OUTGOING";
-      document.getElementById("sub").textContent=prev.d==="W"?"FLOODING WEST INTO SOUND":"EBBING EAST TO STRAIT";
-    }
-    if(next){
-      document.getElementById("nxt").textContent=fmt(next.t);
-      const mins=Math.round((next.t-now)/60000);
-      document.getElementById("cnt").textContent=`in ${Math.floor(mins/60)}h ${mins%60}m → ${next.d==="W"?"INCOMING":"OUTGOING"}`;
-    }
+    document.getElementById("dir").textContent="TORY ENTRANCE STREAM";document.getElementById("nlbl").textContent="NEXT SLACK WATER";
+    if(prev){document.getElementById("now").textContent=prev.d==="W"?"INCOMING":"OUTGOING";document.getElementById("sub").textContent=prev.d==="W"?"FLOODING WEST INTO SOUND":"EBBING EAST TO STRAIT";}
+    if(next){document.getElementById("nxt").textContent=fmt(next.t);const mins=Math.round((next.t-now)/60000);document.getElementById("cnt").textContent=`in ${Math.floor(mins/60)}h ${mins%60}m → ${next.d==="W"?"INCOMING":"OUTGOING"}`;}
     document.getElementById("list").innerHTML=ev.filter(x=>x.t>=now-1800000).slice(0,6).map(x=>`<div class="card"><div class="lbl">SLACK → ${x.d==="W"?"INCOMING":"OUTGOING"}</div><div class="val">${fmt(x.t)}</div><div class="sub">${x.d==="W"?"INCOMING (W)":"OUTGOING (E)"} - ${x.t.toLocaleDateString([],{weekday:'short',day:'numeric'})}</div></div>`).join("");
   }else{
-    document.getElementById("dir").textContent="CAPE JACKSON STREAM";
-    document.getElementById("nlbl").textContent="NEXT TURN (EST.)";
-    if(prev){
-      document.getElementById("now").textContent=prev.d;
-      document.getElementById("sub").textContent=prev.sub+" (PICTON +2H10M)";
-    }
-    if(next){
-      document.getElementById("nxt").textContent=fmt(next.t);
-      const mins=Math.round((next.t-now)/60000);
-      document.getElementById("cnt").textContent=`in ${Math.floor(mins/60)}h ${mins%60}m → ${next.d}`;
-    }
+    document.getElementById("dir").textContent="CAPE JACKSON STREAM";document.getElementById("nlbl").textContent="NEXT TURN (EST.)";
+    if(prev){document.getElementById("now").textContent=prev.d;document.getElementById("sub").textContent=prev.sub+" (PICTON +2H10M)";}
+    if(next){document.getElementById("nxt").textContent=fmt(next.t);const mins=Math.round((next.t-now)/60000);document.getElementById("cnt").textContent=`in ${Math.floor(mins/60)}h ${mins%60}m → ${next.d}`;}
     document.getElementById("list").innerHTML=ev.filter(x=>x.t>=now-1800000).slice(0,6).map(x=>`<div class="card"><div class="lbl">TURN → ${x.d}</div><div class="val">${fmt(x.t)}</div><div class="sub">${x.d} - ${x.t.toLocaleDateString([],{weekday:'short',day:'numeric'})}</div></div>`).join("");
   }
 }

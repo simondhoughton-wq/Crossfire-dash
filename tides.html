@@ -1,105 +1,107 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Tides</title>
-<style>
+<title>Tides</title><style>
 :root{--bg:#f4f6f9;--card:#fff;--bdr:#cbd5e1;--txt:#0f172a;--mut:#475569;--act:#0f172a;--actTxt:#fff}
 body.dark{--bg:#060c14;--card:#0f1926;--bdr:#1d3048;--txt:#eef4fb;--mut:#7c95b3;--act:#22c55e;--actTxt:#000}
 body.night{--bg:#000;--card:#090000;--bdr:#3a0000;--txt:#ff2a2a;--mut:#991b1b;--act:#ff2a2a;--actTxt:#000}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;padding:10px;gap:8px}
-.top,.hero{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.top,.hero,.dbar{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .btn{background:var(--card);border:1px solid var(--bdr);color:var(--txt);padding:8px 4px;border-radius:10px;font-weight:700;text-decoration:none;font-size:12px;text-align:center}
 .btn.on{background:var(--act);color:var(--actTxt);border-color:var(--act)}
+.dbar input{flex:1;background:var(--card);border:1px solid var(--bdr);color:var(--txt);padding:6px 10px;border-radius:10px;font:700 13px system-ui,sans-serif;text-align:center}
+body.dark input,body.night input{color-scheme:dark}
 .hero,.card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:14px}
 .big{font-size:38px;font-weight:900;line-height:1.05}
 .lbl{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:1px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;overflow-y:auto}
 .val{font-size:25px;font-weight:800;margin:4px 0}
 .sub{font-size:13px;color:var(--mut);font-weight:600}
-</style>
-</head>
-<body>
-<div class="top">
-  <a href="index.html" class="btn" style="padding:8px 14px">MENU</a>
-  <div style="font-size:15px;font-weight:800" id="hdr">PICTON</div>
-  <div style="display:flex;gap:6px">
-    <button class="btn" style="padding:8px 12px" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})">FULL</button>
-    <button class="btn" style="padding:8px 12px" onclick="const c=document.body.classList;if(c.contains('night')){c.remove('night')}else if(c.contains('dark')){c.remove('dark');c.add('night')}else{c.add('dark')}">THEME</button>
-  </div>
-</div>
-<div class="tabs">
-  <button class="btn on" id="t-picton" onclick="setMode('picton')">PICTON</button>
-  <button class="btn" id="t-long" onclick="setMode('long')">LONG IS</button>
-  <button class="btn" id="t-tory" onclick="setMode('tory')">TORY</button>
-  <button class="btn" id="t-jackson" onclick="setMode('jackson')">JACKSON</button>
-  <button class="btn" id="t-wgtn" onclick="setMode('wgtn')">WGTN</button>
-</div>
-<div class="hero">
-  <div><div class="lbl" id="dir">LOADING...</div><div class="big" id="now">--.-m</div><div class="sub" id="sub">LINZ 2027</div></div>
-  <div style="text-align:right"><div class="lbl" id="nlbl">NEXT TURN</div><div class="val" id="nxt">--:--</div><div class="sub" id="cnt">---</div></div>
-</div>
-<div class="grid" id="list"></div>
-<script>
-let mode="picton",D={picton:[],long:[],tory:[],jackson:[],wgtn:[]};
+</style></head><body>
+<div class="top"><a href="index.html" class="btn" style="padding:8px 14px">MENU</a><div style="font-size:15px;font-weight:800" id="hdr">PICTON</div><div style="display:flex;gap:6px"><button class="btn" style="padding:8px 12px" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})">FULL</button><button class="btn" style="padding:8px 12px" onclick="const c=document.body.classList;if(c.contains('night'))c.remove('night');else if(c.contains('dark')){c.remove('dark');c.add('night')}else c.add('dark')">THEME</button></div></div><div class="tabs"><button class="btn on" id="t-picton" onclick="setMode('picton')">PICTON</button><button class="btn" id="t-long" onclick="setMode('long')">LONG IS</button><button class="btn" id="t-tory" onclick="setMode('tory')">TORY</button><button class="btn" id="t-jackson" onclick="setMode('jackson')">JACKSON</button><button class="btn" id="t-wgtn" onclick="setMode('wgtn')">WGTN</button></div><div class="dbar"><button class="btn" style="padding:8px 14px" onclick="stepDay(-1)">◀</button><input type="date" id="dt" onchange="setDay(this.value)"><button class="btn on" id="b-now" style="padding:8px 12px" onclick="setDay('')">NOW</button><button class="btn" style="padding:8px 14px" onclick="stepDay(1)">▶</button></div><div class="hero"><div><div class="lbl" id="dir">LOADING...</div><div class="big" id="now">--.-m</div><div class="sub" id="sub">LINZ 2027</div></div><div style="text-align:right"><div class="lbl" id="nlbl">NEXT TURN</div><div class="val" id="nxt">--:--</div><div class="sub" id="cnt">---</div></div></div><div class="grid" id="list"></div><script>
+let mode="picton",selDay="",D={picton:[],long:[],tory:[],jackson:[],wgtn:[]};
+const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 function parseCsv(txt,isTory){
-  const out=[];
-  for(const line of txt.split(/\r?\n/)){
-    const c=line.split(",");
-    if(!/^\d+$/.test(c[0]))continue;
-    const d=+c[0],m=+c[2]-1,y=+c[3];
-    for(let i=4;i<c.length;i+=2){
-      if(!c[i]||!c[i+1])continue;
-      const [hh,mm]=c[i].split(":").map(Number);
-      out.push(isTory?{t:new Date(y,m,d,hh,mm),d:c[i+1].trim()}:{t:new Date(y,m,d,hh,mm),v:parseFloat(c[i+1])});
-    }
-  }
-  out.sort((a,b)=>a.t-b.t);
-  if(!isTory)for(let i=0;i<out.length;i++)out[i].type=out[i].v>=(out[i-1]?.v??out[i+1]?.v??0)?"High":"Low";
-  return out;
+const out=[];
+for(const line of txt.split(/\r?\n/)){
+const c=line.split(",");
+if(!/^\d+$/.test(c[0]))continue;
+const d=+c[0],m=+c[2]-1,y=+c[3];
+for(let i=4;i<c.length;i+=2){
+if(!c[i]||!c[i+1])continue;
+const[hh,mm]=c[i].split(":").map(Number);
+out.push(isTory?{t:new Date(y,m,d,hh,mm),d:c[i+1].trim()}:{t:new Date(y,m,d,hh,mm),v:parseFloat(c[i+1])});
+}}
+out.sort((a,b)=>a.t-b.t);
+if(!isTory)for(let i=0;i<out.length;i++)out[i].type=out[i].v>=(out[i-1]?.v??out[i+1]?.v??0)?"High":"Low";
+return out;
 }
 async function init(){
-  D.picton=parseCsv(await(await fetch("picton2027.csv")).text(),false);
-  D.wgtn=parseCsv(await(await fetch("wellington2027.csv")).text(),false);
-  D.tory=parseCsv(await(await fetch("tory2027.csv")).text(),true);
-  D.long=D.picton.map(x=>({t:new Date(x.t.getTime()-20*60000),v:+(x.v*0.95).toFixed(2),type:x.type,flow:x.type==="Low"?"INCOMING (SW)":"OUTGOING (NE)"}));
-  D.jackson=D.picton.map(x=>({t:new Date(x.t.getTime()+130*60000),d:x.type==="Low"?"WEST-GOING":"EAST-GOING",sub:x.type==="Low"?"FLOODING NW INTO SOUND":"EBBING SE TO COOK STRAIT"}));
-  render();
+D.picton=parseCsv(await(await fetch("picton2027.csv")).text(),false);
+D.wgtn=parseCsv(await(await fetch("wellington2027.csv")).text(),false);
+D.tory=parseCsv(await(await fetch("tory2027.csv")).text(),true);
+D.long=D.picton.map(x=>({t:new Date(x.t.getTime()-20*60000),v:+(0.95*x.v).toFixed(2),flow:x.type==="Low"?"INCOMING (SW)":"OUTGOING (NE)",type:x.type}));
+D.jackson=D.picton.map(x=>({t:new Date(x.t.getTime()+130*60000),d:x.type==="Low"?"WEST-GOING":"EAST-GOING",sub:x.type==="Low"?"FLOODING NW into SOUND":"EBBING SE to COOK STRAIT"}));
+render();
 }
 function setMode(m){mode=m;["picton","long","tory","jackson","wgtn"].forEach(k=>document.getElementById("t-"+k).classList.toggle("on",k===m));render();}
+function setDay(v){const today=isoDay(new Date());selDay=(!v||v===today)?"":v;document.getElementById("dt").value=selDay||today;document.getElementById("b-now").classList.toggle("on",!selDay);render();}
+function stepDay(delta){const base=new Date((selDay||isoDay(new Date()))+"T12:00:00");base.setDate(base.getDate()+delta);setDay(isoDay(base));}
 function render(){
-  const now=new Date(),fmt=t=>t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),ev=D[mode];
-  const titles={picton:"PICTON (LINZ 2027)",long:"LONG ISLAND (EST.)",tory:"TORY CHANNEL",jackson:"CAPE JACKSON (EST.)",wgtn:"WELLINGTON (LINZ 2027)"};
-  document.getElementById("hdr").textContent=titles[mode];
-  const prev=[...ev].reverse().find(x=>x.t<=now),next=ev.find(x=>x.t>now);
-  if(mode==="picton"||mode==="wgtn"||mode==="long"){
-    document.getElementById("nlbl").textContent="NEXT TURN";
-    if(prev&&next){
-      const f=(now-prev.t)/(next.t-prev.t),h=prev.v+(next.v-prev.v)*(1-Math.cos(Math.PI*f))/2;
-      document.getElementById("now").textContent=h.toFixed(2)+"m";
-      document.getElementById("dir").textContent=next.type==="High"?"RISING ▲":"FALLING ▼";
-      document.getElementById("sub").textContent=mode==="long"?`${prev.flow} • PICTON -20M`:titles[mode];
-      document.getElementById("nxt").textContent=`${next.type.toUpperCase()} ${next.v.toFixed(2)}m`;
-      const mins=Math.round((next.t-now)/60000);
-      document.getElementById("cnt").textContent=`${fmt(next.t)} (in ${Math.floor(mins/60)}h ${mins%60}m)`;
-    }
-    document.getElementById("list").innerHTML=ev.filter(x=>x.t>=now-1800000).slice(0,6).map(x=>`<div class="card"><div class="lbl">${x.type} TIDE${x.flow?" • "+x.flow:""}</div><div class="val">${x.v.toFixed(2)}m</div><div class="sub">${fmt(x.t)} - ${x.t.toLocaleDateString([],{weekday:'short',day:'numeric'})}</div></div>`).join("");
-  }else if(mode==="tory"){
-    document.getElementById("dir").textContent="TORY ENTRANCE STREAM";document.getElementById("nlbl").textContent="NEXT SLACK WATER";
-    if(prev){document.getElementById("now").textContent=prev.d==="W"?"INCOMING":"OUTGOING";document.getElementById("sub").textContent=prev.d==="W"?"FLOODING WEST INTO SOUND":"EBBING EAST TO STRAIT";}
-    if(next){document.getElementById("nxt").textContent=fmt(next.t);const mins=Math.round((next.t-now)/60000);document.getElementById("cnt").textContent=`in ${Math.floor(mins/60)}h ${mins%60}m → ${next.d==="W"?"INCOMING":"OUTGOING"}`;}
-    document.getElementById("list").innerHTML=ev.filter(x=>x.t>=now-1800000).slice(0,6).map(x=>`<div class="card"><div class="lbl">SLACK → ${x.d==="W"?"INCOMING":"OUTGOING"}</div><div class="val">${fmt(x.t)}</div><div class="sub">${x.d==="W"?"INCOMING (W)":"OUTGOING (E)"} - ${x.t.toLocaleDateString([],{weekday:'short',day:'numeric'})}</div></div>`).join("");
-  }else{
-    document.getElementById("dir").textContent="CAPE JACKSON STREAM";document.getElementById("nlbl").textContent="NEXT TURN (EST.)";
-    if(prev){document.getElementById("now").textContent=prev.d;document.getElementById("sub").textContent=prev.sub+" (PICTON +2H10M)";}
-    if(next){document.getElementById("nxt").textContent=fmt(next.t);const mins=Math.round((next.t-now)/60000);document.getElementById("cnt").textContent=`in ${Math.floor(mins/60)}h ${mins%60}m → ${next.d}`;}
-    document.getElementById("list").innerHTML=ev.filter(x=>x.t>=now-1800000).slice(0,6).map(x=>`<div class="card"><div class="lbl">TURN → ${x.d}</div><div class="val">${fmt(x.t)}</div><div class="sub">${x.d} - ${x.t.toLocaleDateString([],{weekday:'short',day:'numeric'})}</div></div>`).join("");
-  }
+const now=new Date(),fmt=t=>t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),ev=D[mode];
+const titles={picton:"PICTON (LINZ 2027)",long:"LONG ISLAND (EST.)",tory:"TORY CHANNEL",jackson:"CAPE JACKSON (EST.)",wgtn:"WELLINGTON (LINZ 2027)"};
+document.getElementById("hdr").textContent=titles[mode];
+document.getElementById("dt").value=selDay||isoDay(now);
+const dayEv=selDay?ev.filter(x=>isoDay(x.t)===selDay):[];
+const prev=[...ev].reverse().find(x=>x.t<=now),next=ev.find(x=>x.t>now);
+if(selDay){
+document.getElementById("nlbl").textContent="FIRST EVENT";
+document.getElementById("sub").textContent=selDay;
+if(mode==="picton"||mode==="wgtn"||mode==="long"){
+const vs=dayEv.map(x=>x.v);
+document.getElementById("dir").textContent="DAILY RANGE";
+document.getElementById("now").textContent=vs.length?`${Math.min(...vs).toFixed(2)}-${Math.max(...vs).toFixed(2)}m`:"NO DATA";
+document.getElementById("nxt").textContent=dayEv[0]?`${dayEv[0].type.toUpperCase()} ${dayEv[0].v.toFixed(2)}m`:"--:--";
+document.getElementById("cnt").textContent=dayEv[0]?fmt(dayEv[0].t):"";
+}else{
+document.getElementById("dir").textContent="SLACK WATER";
+document.getElementById("now").textContent=dayEv.length?"ALL TURNS":"NO DATA";
+document.getElementById("nxt").textContent=dayEv[0]?fmt(dayEv[0].t):"--:--";
+document.getElementById("cnt").textContent=dayEv[0]?(dayEv[0].d==="W"?"INCOMING":dayEv[0].d==="E"?"OUTGOING":dayEv[0].d):"";
+}}
+else if(mode==="picton"||mode==="wgtn"||mode==="long"){
+document.getElementById("nlbl").textContent="NEXT TURN";
+if(prev&&next){
+const f=(now-prev.t)/(next.t-prev.t),h=prev.v+(next.v-prev.v)*(1-Math.cos(Math.PI*f))/2;
+document.getElementById("now").textContent=h.toFixed(2)+"m";
+document.getElementById("dir").textContent=next.type==="High"?"RISING":"FALLING";
+document.getElementById("sub").textContent=mode==="long"?`${prev.flow} - PICTON -20M`:titles[mode];
+document.getElementById("nxt").textContent=`${next.type.toUpperCase()} ${next.v.toFixed(2)}m`;
+const mins=Math.round((next.t-now)/60000);
+document.getElementById("cnt").textContent=`${fmt(next.t)} (in ${Math.floor(mins/60)}h ${mins%60}m)`;
+}}else{
+document.getElementById("dir").textContent=mode==="tory"?"TORY ENTRANCE STREAM":"CAPE JACKSON STREAM";
+document.getElementById("nlbl").textContent=mode==="tory"?"NEXT SLACK WATER":"NEXT TURN (EST.)";
+if(prev){
+document.getElementById("now").textContent=mode==="tory"?(prev.d==="W"?"INCOMING":"OUTGOING"):prev.d;
+document.getElementById("sub").textContent=mode==="tory"?(prev.d==="W"?"FLOODING WEST INTO SOUND":"EBBING EAST TO STRAIT"):prev.sub+" (PICTON +2H10M)";
+}
+if(next){
+document.getElementById("nxt").textContent=fmt(next.t);
+const mins=Math.round((next.t-now)/60000);
+document.getElementById("cnt").textContent=`in ${Math.floor(mins/60)}h ${mins%60}m -> ${mode==="tory"?(next.d==="W"?"INCOMING":"OUTGOING"):next.d}`;
+}}
+const box=document.getElementById("list");box.innerHTML="";
+(selDay?dayEv:ev.filter(x=>x.t>=now-1800000).slice(0,6)).forEach(x=>{
+const c=document.createElement("div");c.className="card";
+const dtStr=x.t.toLocaleDateString([],{weekday:'short',day:'numeric'});
+const lbl=mode==="tory"?`SLACK -> ${x.d==="W"?"INCOMING":"OUTGOING"}`:mode==="jackson"?`TURN -> ${x.d}`:`${x.type} TIDE${x.flow?" - "+x.flow:""}`;
+const val=x.v!=null?x.v.toFixed(2)+"m":fmt(x.t);
+const sub=x.v!=null?`${fmt(x.t)} - ${dtStr}`:`${mode==="tory"?(x.d==="W"?"INCOMING (W)":"OUTGOING (E)"):x.d} - ${dtStr}`;
+c.innerHTML=`<div class="lbl">${lbl}</div><div class="val">${val}</div><div class="sub">${sub}</div>`;
+box.appendChild(c);
+});
 }
 init();setInterval(render,60000);
-</script>
-</body>
-</html>
+</script></body></html>

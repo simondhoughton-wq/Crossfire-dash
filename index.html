@@ -6,9 +6,11 @@
 <title>Boat Launcher</title>
 <style>
 :root{--bg:#000;--card:#fff;--fg:#0a0a0a;--bd:#fff;--mt:#4a5568;--sh:#444}
+body.dark{--bg:#000;--card:#111;--fg:#f8fafc;--bd:#334155;--mt:#94a3b8;--sh:#000}
+body.nke{--bg:#000;--card:#09090b;--fg:#fde047;--bd:#ca8a04;--mt:#eab308;--sh:#422006;--c1:#fde047;--c2:#fde047;--c3:#fde047;--c4:#fde047;--c5:#fde047;--c6:#fde047;--c7:#fde047;--c8:#fde047}
 body.night{--bg:#000;--card:#120000;--fg:#ff1e1e;--bd:#800;--mt:#b00;--sh:#500;--c1:#ff1e1e;--c2:#ff1e1e;--c3:#ff1e1e;--c4:#ff1e1e;--c5:#ff1e1e;--c6:#ff1e1e;--c7:#ff1e1e;--c8:#ff1e1e}
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:10px 14px 14px;background:var(--bg);color:var(--fg);display:grid;grid-template-rows:38px 1fr 1fr 54px;grid-template-columns:repeat(4,1fr);gap:12px;height:100dvh}
+body{margin:0;padding:10px 14px 14px;background:var(--bg);color:var(--fg);display:grid;grid-template-rows:38px 1fr 1fr;grid-template-columns:repeat(4,1fr);gap:12px;height:100dvh}
 .hdr{grid-column:1/5;display:flex;justify-content:space-between;align-items:center;padding:0 4px;font-weight:900;letter-spacing:1px}
 .badges{display:flex;gap:8px;font-size:.85rem}
 .bg{padding:3px 10px;border-radius:99px;border:2px solid var(--bd);background:var(--card)}
@@ -17,13 +19,12 @@ a:active,button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
 a::before{content:"";position:absolute;top:0;left:0;right:0;height:8px;background:var(--ac,#111)}
 svg{width:34px;height:34px;stroke:var(--ac,var(--fg));fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
 span{font-size:.82rem;font-weight:700;color:var(--mt);margin-top:2px}
-.bar{grid-column:1/5;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{font-size:1.15rem;flex-direction:row;gap:8px}
-@media(max-height:460px){body{padding:6px 10px 8px;gap:8px;grid-template-rows:28px 1fr 1fr 44px}svg{width:24px;height:24px;margin-bottom:2px}a{font-size:1.05rem;border-radius:10px}span{font-size:.72rem}}
+.tbtn{padding:3px 9px;border-radius:99px;font-size:.8rem;flex-direction:row;box-shadow:none}.tbtn svg{width:14px;height:14px;margin:0}body.night .tbtn.nm{background:var(--fg);color:#000}
+@media(max-height:460px){body{padding:6px 10px 8px;gap:8px;grid-template-rows:28px 1fr 1fr}svg{width:24px;height:24px;margin-bottom:2px}a{font-size:1.05rem;border-radius:10px}span{font-size:.72rem}}
 </style>
 </head>
 <body style="--c1:#008a20;--c2:#0066cc;--c3:#d97706;--c4:#0d9488;--c5:#6d28d9;--c6:#374151;--c7:#e11d48;--c8:#0284c7">
-<div class="hdr"><div><span style="color:#fff;font-size:1.05rem;margin:0">HELM LAUNCHER</span></div><div class="badges"><div class="bg" id="sk">SK: --</div><div class="bg" id="ap">AP: --</div></div></div>
+<div class="hdr"><div><span style="color:#fff;font-size:1.05rem;margin:0">HELM LAUNCHER</span></div><div class="badges"><div class="bg" id="sk">SK: --</div><div class="bg" id="ap">AP: --</div><button class="tbtn" onclick="cycleTheme()">THEME</button><button class="tbtn nm" onclick="toggleNight()">NIGHT MODE</button><button class="tbtn" aria-label="Fullscreen" onclick="toggleFS()"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button></div></div>
 <a href="helm.html" style="--ac:var(--c1)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7m0 4v7M3 12h7m4 0h7m-15.4-6.4 5 5m2.8 2.8 5 5m0-12.8-5 5m-2.8 2.8-5 5"/></svg>HELM PILOT<span>Autopilot &amp; Wind</span></a>
 <a href="mast.html" style="--ac:var(--c2)"><svg viewBox="0 0 24 24"><path d="M12 2v17M12 3l8 12H12M12 6 5 15h7M3 19h18l-2 3H5z"/></svg>MAST DISPLAY<span>Sailing Instruments</span></a>
 <a id="nu" href="#" style="--ac:var(--c3)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9"/></svg>PYPILOT NEW-UI<span>Signal K Visor</span></a>
@@ -32,11 +33,11 @@ button{font-size:1.15rem;flex-direction:row;gap:8px}
 <a id="skl" href="#" style="--ac:var(--c6)"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg>SIGNAL K<span>Server &amp; Data</span></a>
 <a id="kp" href="tides.html" style="--ac:var(--c7)"><svg viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>TIDES<span>Picton LINZ 2027</span></a>
 <a id="sp" href="#" style="--ac:var(--c8)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>SKIP<span>Instrument Panel</span></a>
-<div class="bar">
-  <button onclick="document.body.classList.toggle('night')">DAY / NIGHT</button>
-  <button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})">FULLSCREEN</button>
-</div>
 <script>
+const themes=["day","dark","nke"];let curT=localStorage.getItem("idx_theme")||"day",isN=localStorage.getItem("idx_night")==="1";
+function applyT(){document.body.classList.remove("dark","nke","night");if(curT!=="day")document.body.classList.add(curT);if(isN)document.body.classList.add("night")}
+function cycleTheme(){curT=themes[(themes.indexOf(curT)+1)%themes.length];isN=false;localStorage.setItem("idx_theme",curT);localStorage.setItem("idx_night","0");applyT()}
+function toggleNight(){isN=!isN;localStorage.setItem("idx_night",isN?"1":"0");applyT()}function toggleFS(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}applyT();
 const h="http://"+location.hostname+":3000", tp="http://10.42.0."+"60:8000";
 document.getElementById("nu").href=h+"/signalk-pypilot-newui/";
 document.getElementById("fb").href=h+"/@signalk/freeboard-sk/";

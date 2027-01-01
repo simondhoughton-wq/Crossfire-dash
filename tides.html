@@ -56,6 +56,7 @@ D.tory=await load(["tory2027.csv","tory2028.csv","tory2029.csv"],true);
 D.french=await load(["french2027.csv","french2028.csv","french2029.csv"],true);
 D.long=(await load(["long2027.csv","long2028.csv"],false)).map(x=>({...x,flow:x.type==="Low"?"INCOMING (SW)":"OUTGOING (NE)"}));
 D.jackson=D.picton.map(x=>({t:new Date(x.t.getTime()+130*60000),d:x.type==="Low"?"WEST-GOING":"EAST-GOING",sub:x.type==="Low"?"FLOODING NW into SOUND":"EBBING SE to COOK STRAIT"}));
+D.strait=D.wgtn.map(x=>({t:new Date(x.t.getTime()),v:null,d:x.type==="High"?"NORTH WEST":"SOUTH EAST",sub:x.type==="High"?"SET NW TOWARD MANA / KAPITI":"SET SE TOWARD CAPE CAMPBELL"}));
 render();
 }
 function setMode(m){mode=m;localStorage.setItem("tideMode",m);document.getElementById("loc").value=m;render();}

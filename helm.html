@@ -54,7 +54,7 @@ body.night .tbtn.nm{background:var(--fg);color:#000}
     <button onclick="cyc()"><span class="pfx">MODE</span><span id="mod">COMPASS</span></button>
     <button onclick="cycPlt()"><span class="pfx">PILOT</span><span id="plt">---</span></button>
     <button onclick="cycPrf()"><span class="pfx">PROFILE</span><span id="prf">---</span></button>
-<button onclick="headToWind()"><span class="pfx">SAILS</span>INTO WIND</button>
+<button onclick="headToWind()"><span class="pfx">SAILS</span>HEAD TO WIND</button>
     
   </div>
 </div>
@@ -185,3 +185,13 @@ sk();
 }
 </style>
 <style>#tst{padding:2px 7px!important;border-radius:99px!important;font-size:.7rem!important}</style>
+<style>
+@media(orientation:portrait){
+  .top-bar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:4px!important}
+  .hdr-l{display:flex!important;align-items:center!important;gap:3px!important}
+  .hdr-r{width:auto!important;display:flex!important;align-items:center!important;gap:3px!important;margin-left:auto}
+  #tst,.pill-bg,.hdr-r .tbtn{padding:2px 5px!important;font-size:.65rem!important;white-space:nowrap}
+  .hdr-r .tbtn svg{width:12px!important;height:12px!important}
+  #pill{flex-basis:100%!important;order:3!important;margin-top:2px!important}
+}
+</style>

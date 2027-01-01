@@ -25,7 +25,7 @@ body.dark input,body.night input{color-scheme:dark}
 <option value="long">LONG ISLAND (LINZ)</option>
 <option value="tory">TORY CHANNEL (LINZ)</option>
 <option value="jackson">CAPE JACKSON (EST.)</option>
-<option value="strait">COOK STRAIT (REF WGTN)</option>
+<option value="strait">COOK STRAIT (EST.)</option>
 <option value="wgtn">WELLINGTON (LINZ)</option>
 <option value="mana">MANA MARINA (LINZ)</option>
 <option value="french">FRENCH PASS (LINZ)</option>
@@ -56,7 +56,7 @@ D.tory=await load(["tory2027.csv","tory2028.csv","tory2029.csv"],true);
 D.french=await load(["french2027.csv","french2028.csv","french2029.csv"],true);
 D.long=(await load(["long2027.csv","long2028.csv","long2029.csv"],false)).map(x=>({...x,flow:x.type==="Low"?"INCOMING (SW)":"OUTGOING (NE)"}));
 D.jackson=D.wgtn.filter(x=>x.type==="High").flatMap(x=>[{t:new Date(x.t.getTime()-30*60000),d:"NW-GOING",sub:"FLOODING NW TOWARDS PELORUS SOUND (HW WGTN -0H30M)"},{t:new Date(x.t.getTime()+330*60000),d:"SE-GOING",sub:"EBBING SE TOWARDS QUEEN CHARLOTTE SOUND (HW WGTN +5H30M)"}]);
-D.strait=D.wgtn.map(x=>({t:new Date(x.t.getTime()),v:null,d:x.type==="High"?"NORTH WEST":"SOUTH EAST",sub:x.type==="High"?"SET NW TOWARD MANA / KAPITI":"SET SE TOWARD CAPE CAMPBELL"}));
+D.strait=D.wgtn.filter(x=>x.type==="High").flatMap(x=>[{t:new Date(x.t.getTime()),d:"NORTH WEST",sub:"SET NW TOWARD MANA / KAPITI (HW WGTN)"},{t:new Date(x.t.getTime()+300*60000),d:"SOUTH EAST",sub:"SET SE TOWARD CAPE CAMPBELL (HW WGTN +5H00M)"}]);
 render();
 }
 function setMode(m){mode=m;localStorage.setItem("tideMode",m);document.getElementById("loc").value=m;render();}
@@ -99,7 +99,7 @@ const r=avg(i),p=Math.max(0,Math.round((r-b[0])/(b[1]-b[0])*100));
 return{p,r,up:r>=avg(i-4)};}
 function render(){
 const now=new Date(),fmt=t=>t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),ev=D[mode];
-const titles={picton:"LINZ 2027-29",long:"LINZ 2027-29",tory:"LINZ 2027-29",jackson:"REF HW WELLINGTON (EST.)",strait:"REF HW/LW WELLINGTON (EST.)",wgtn:"LINZ 2027-29",mana:"LINZ 2027-29",french:"LINZ 2027-29"};
+const titles={picton:"LINZ 2027-29",long:"LINZ 2027-29",tory:"LINZ 2027-29",jackson:"REF HW WELLINGTON (EST.)",strait:"REF HW WELLINGTON (EST.)",wgtn:"LINZ 2027-29",mana:"LINZ 2027-29",french:"LINZ 2027-29"};
 document.getElementById("dt").value=selDay||isoDay(now);
 const dayEv=selDay?ev.filter(x=>isoDay(x.t)===selDay):[];
 const prev=[...ev].reverse().find(x=>x.t<=now),next=ev.find(x=>x.t>now);
@@ -130,7 +130,7 @@ document.getElementById("dir").textContent=mode==="tory"?"TORY ENTRANCE STREAM":
 document.getElementById("nlbl").textContent=(mode==="tory"||mode==="french")?"NEXT TIDE TURN":"NEXT TIDE TURN (EST.)";
 if(prev){
 document.getElementById("now").textContent=mode==="tory"?(prev.d==="W"?"INCOMING":"OUTGOING"):mode==="french"?(prev.d==="SW"?"FLOODING (SW)":"EBBING (NE)"):prev.d;
-document.getElementById("sub").textContent=mode==="tory"?(prev.d==="W"?"FLOODING WEST INTO SOUND":"EBBING EAST TO STRAIT"):mode==="french"?(prev.d==="SW"?"FLOODING SW TO TASMAN":"EBBING NE TO PELORUS"):prev.sub+(mode==="jackson"?"":" (REF WGTN)");
+document.getElementById("sub").textContent=mode==="tory"?(prev.d==="W"?"FLOODING WEST INTO SOUND":"EBBING EAST TO STRAIT"):mode==="french"?(prev.d==="SW"?"FLOODING SW TO TASMAN":"EBBING NE TO PELORUS"):prev.sub;
 }
 if(next){
 document.getElementById("nxt").textContent=fmt(next.t);

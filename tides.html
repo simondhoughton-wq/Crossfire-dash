@@ -77,12 +77,13 @@ if(v<minV)minV=v;if(v>maxV)maxV=v;pts.push({x:px+w*i/N,v,t});
 if(!isH){minV=-1.4;maxV=1.4;}else{const p=(maxV-minV)*0.24||0.3;minV-=p;maxV+=p;}
 const yOf=v=>(H-16)-(H-34)*(v-minV)/(maxV-minV);
 let o=`<line x1="${px}" y1="${isH?H-16:yOf(0)}" x2="${W-px}" y2="${isH?H-16:yOf(0)}" stroke="var(--bdr)" stroke-width="1"/>`;
-if(!isH)o+=`<text x="6" y="15" fill="var(--mut)" font-size="10" font-weight="700">FLOOD</text><text x="6" y="${H-5}" fill="var(--mut)" font-size="10" font-weight="700">EBB</text>`;
+const fLbl={tory:["IN (W)","OUT (E)"],french:["FLOOD (SW)","EBB (NE)"],jackson:["WEST-GOING","EAST-GOING"],strait:["NORTH WEST","SOUTH EAST"]}[mode]||["FLOOD","EBB"];
+if(!isH)o+=`<text x="6" y="14" fill="var(--mut)" font-size="10" font-weight="700">${fLbl[0]}</text><text x="6" y="${H-5}" fill="var(--mut)" font-size="10" font-weight="700">${fLbl[1]}</text>`;
 o+=`<path d="${pts.map((p,i)=>`${i?"L":"M"}${p.x.toFixed(1)},${yOf(p.v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--act)" stroke-width="3" stroke-linecap="round"/>`;
 ev.filter(x=>x.t>=t0&&x.t<=t1).forEach(e=>{
 const x=px+w*(e.t-t0)/(t1-t0),y=isH?yOf(e.v):yOf(0),hi=isH&&e.type==="High";
 const hh=String(e.t.getHours()).padStart(2,"0")+":"+String(e.t.getMinutes()).padStart(2,"0");
-o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="var(--txt)"/><text x="${x.toFixed(1)}" y="${(hi?y-8:y+14).toFixed(1)}" text-anchor="middle" fill="var(--txt)" font-size="11" font-weight="800">${isH?e.v.toFixed(1)+"m "+hh:hh}</text>`;
+o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="var(--txt)"/><text x="${x.toFixed(1)}" y="${(hi?y-8:y+14).toFixed(1)}" text-anchor="middle" fill="var(--txt)" font-size="11" font-weight="800" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">${isH?e.v.toFixed(1)+"m "+hh:hh}</text>`;
 });
 if(!selDay&&now>=t0&&now<=t1){
 const nx=px+w*(now-t0)/(t1-t0),np=pts.reduce((a,b)=>Math.abs(b.t-now)<Math.abs(a.t-now)?b:a);

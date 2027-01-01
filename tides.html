@@ -3,38 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Tides - Picton</title>
+<title>Tides — Marlborough & Wellington</title>
 <style>
-:root{--bg:#060c14;--card:#0f1926;--bdr:#1d3048;--txt:#eef4fb;--mut:#7c95b3}
-body.night{--bg:#000;--card:#090000;--bdr:#3a0000;--txt:#ff2a2a;--mut:#991b1b}
+:root{--bg:#f4f6f9;--card:#ffffff;--bdr:#cbd5e1;--txt:#0f172a;--mut:#475569;--act:#0f172a;--actTxt:#ffffff}
+body.dark{--bg:#060c14;--card:#0f1926;--bdr:#1d3048;--txt:#eef4fb;--mut:#7c95b3;--act:#22c55e;--actTxt:#000}
+body.night{--bg:#000;--card:#090000;--bdr:#3a0000;--txt:#ff2a2a;--mut:#991b1b;--act:#ff2a2a;--actTxt:#000}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;padding:10px;gap:10px}
-.top,.hero{display:flex;justify-content:space-between;align-items:center}
-.btn{background:var(--card);border:1px solid var(--bdr);color:var(--txt);padding:8px 14px;border-radius:10px;font-weight:700;text-decoration:none;font-size:14px}
-.stn{font-size:18px;font-weight:800}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;padding:10px;gap:8px}
+.top,.hero{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.btn{background:var(--card);border:1px solid var(--bdr);color:var(--txt);padding:8px 6px;border-radius:10px;font-weight:700;text-decoration:none;font-size:12px;text-align:center}
+.btn.on{background:var(--act);color:var(--actTxt);border-color:var(--act)}
 .hero,.card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:14px}
-.big{font-size:50px;font-weight:900;line-height:1}
+.big{font-size:38px;font-weight:900;line-height:1.05}
 .lbl{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:1px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;overflow-y:auto}
-.val{font-size:26px;font-weight:800;margin:4px 0}
+.val{font-size:25px;font-weight:800;margin:4px 0}
 .sub{font-size:13px;color:var(--mut);font-weight:600}
 </style>
 </head>
 <body>
 <div class="top">
-  <a href="index.html" class="btn">MENU</a>
-  <div class="stn">PICTON (LINZ 2027)</div>
-  <div style="display:flex;gap:8px"><button class="btn" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})">FULLSCREEN</button><button class="btn" onclick="document.body.classList.toggle('night')">NIGHT</button></div>
+  <a href="index.html" class="btn" style="padding:8px 14px">MENU</a>
+  <div style="font-size:15px;font-weight:800" id="hdr">PICTON</div>
+  <div style="display:flex;gap:6px">
+    <button class="btn" style="padding:8px 12px" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})">FULL</button>
+    <button class="btn" style="padding:8px 12px" onclick="const c=document.body.classList;if(c.contains('night')){c.remove('night')}else if(c.contains('dark')){c.remove('dark');c.add('night')}else{c.add('dark')}">THEME</button>
+  </div>
+</div>
+<div class="tabs">
+  <button class="btn on" id="t-picton" onclick="setMode('picton')">PICTON</button>
+  <button class="btn" id="t-long" onclick="setMode('long')">LONG IS</button>
+  <button class="btn" id="t-tory" onclick="setMode('tory')">TORY</button>
+  <button class="btn" id="t-jackson" onclick="setMode('jackson')">JACKSON</button>
+  <button class="btn" id="t-wgtn" onclick="setMode('wgtn')">WGTN</button>
 </div>
 <div class="hero">
-  <div><div class="lbl" id="dir">LOADING...</div><div class="big" id="now">--.-m</div></div>
-  <div style="text-align:right"><div class="lbl">NEXT TURN</div><div class="val" id="nxt">--:--</div><div class="sub" id="cnt">---</div></div>
+  <div><div class="lbl" id="dir">LOADING...</div><div class="big" id="now">--.-m</div><div class="sub" id="sub">LINZ 2027</div></div>
+  <div style="text-align:right"><div class="lbl" id="nlbl">NEXT TURN</div><div class="val" id="nxt">--:--</div><div class="sub" id="cnt">---</div></div>
 </div>
 <div class="grid" id="list"></div>
 <script>
-let ev=[];
-async function init(){
-  const txt=await(await fetch("picton2027.csv")).text();
+let mode="picton",D={picton:[],long:[],tory:[],jackson:[],wgtn:[]};
+function parseCsv(txt,isTory){
+  const out=[];
   for(const line of txt.split(/\r?\n/)){
     const c=line.split(",");
     if(!/^\d+$/.test(c[0]))continue;
@@ -42,27 +54,70 @@ async function init(){
     for(let i=4;i<c.length;i+=2){
       if(!c[i]||!c[i+1])continue;
       const [hh,mm]=c[i].split(":").map(Number);
-      ev.push({t:new Date(y,m,d,hh,mm),v:parseFloat(c[i+1])});
+      out.push(isTory?{t:new Date(y,m,d,hh,mm),d:c[i+1].trim()}:{t:new Date(y,m,d,hh,mm),v:parseFloat(c[i+1])});
     }
   }
-  ev.sort((a,b)=>a.t-b.t);
-  for(let i=0;i<ev.length;i++)ev[i].type=ev[i].v>=(ev[i-1]?.v??ev[i+1]?.v??0)?"High":"Low";
+  out.sort((a,b)=>a.t-b.t);
+  if(!isTory)for(let i=0;i<out.length;i++)out[i].type=out[i].v>=(out[i-1]?.v??out[i+1]?.v??0)?"High":"Low";
+  return out;
+}
+async function init(){
+  D.picton=parseCsv(await(await fetch("picton2027.csv")).text(),false);
+  D.wgtn=parseCsv(await(await fetch("wellington2027.csv")).text(),false);
+  D.tory=parseCsv(await(await fetch("tory2027.csv")).text(),true);
+  D.long=D.picton.map(x=>({t:new Date(x.t.getTime()-20*60000),v:+(x.v*0.95).toFixed(2),type:x.type,flow:x.type==="Low"?"INCOMING (SW)":"OUTGOING (NE)"}));
+  D.jackson=D.picton.map(x=>({t:new Date(x.t.getTime()+130*60000),d:x.type==="Low"?"WEST-GOING":"EAST-GOING",sub:x.type==="Low"?"FLOODING NW INTO SOUND":"EBBING SE TO COOK STRAIT"}));
+  render();
+}
+function setMode(m){
+  mode=m;
+  ["picton","long","tory","jackson","wgtn"].forEach(k=>document.getElementById("t-"+k).classList.toggle("on",k===m));
   render();
 }
 function render(){
-  const now=new Date();
-  const prev=[...ev].reverse().find(x=>x.t<=now);
-  const next=ev.find(x=>x.t>now);
-  if(prev&&next){
-    const f=(now-prev.t)/(next.t-prev.t);
-    const h=prev.v+(next.v-prev.v)*(1-Math.cos(Math.PI*f))/2;
-    document.getElementById("now").textContent=h.toFixed(2)+"m";
-    document.getElementById("dir").textContent=next.type==="High"?"RISING ▲":"FALLING ▼";
-    document.getElementById("nxt").textContent=`${next.type.toUpperCase()} ${next.v.toFixed(2)}m`;
-    const mins=Math.round((next.t-now)/60000);
-    document.getElementById("cnt").textContent=`${next.t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} (in ${Math.floor(mins/60)}h ${mins%60}m)`;
+  const now=new Date(),fmt=t=>t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),ev=D[mode];
+  const titles={picton:"PICTON (LINZ 2027)",long:"LONG ISLAND (EST.)",tory:"TORY CHANNEL",jackson:"CAPE JACKSON (EST.)",wgtn:"WELLINGTON (LINZ 2027)"};
+  document.getElementById("hdr").textContent=titles[mode];
+  const prev=[...ev].reverse().find(x=>x.t<=now),next=ev.find(x=>x.t>now);
+  if(mode==="picton"||mode==="wgtn"||mode==="long"){
+    document.getElementById("nlbl").textContent="NEXT TURN";
+    if(prev&&next){
+      const f=(now-prev.t)/(next.t-prev.t),h=prev.v+(next.v-prev.v)*(1-Math.cos(Math.PI*f))/2;
+      document.getElementById("now").textContent=h.toFixed(2)+"m";
+      document.getElementById("dir").textContent=next.type==="High"?"RISING ▲":"FALLING ▼";
+      document.getElementById("sub").textContent=mode==="long"?`${prev.flow} • PICTON -20M`:titles[mode];
+      document.getElementById("nxt").textContent=`${next.type.toUpperCase()} ${next.v.toFixed(2)}m`;
+      const mins=Math.round((next.t-now)/60000);
+      document.getElementById("cnt").textContent=`${fmt(next.t)} (in ${Math.floor(mins/60)}h ${mins%60}m)`;
+    }
+    document.getElementById("list").innerHTML=ev.filter(x=>x.t>=now-1800000).slice(0,6).map(x=>`<div class="card"><div class="lbl">${x.type} TIDE${x.flow?" • "+x.flow:""}</div><div class="val">${x.v.toFixed(2)}m</div><div class="sub">${fmt(x.t)} - ${x.t.toLocaleDateString([],{weekday:'short',day:'numeric'})}</div></div>`).join("");
+  }else if(mode==="tory"){
+    document.getElementById("dir").textContent="TORY ENTRANCE STREAM";
+    document.getElementById("nlbl").textContent="NEXT SLACK WATER";
+    if(prev){
+      document.getElementById("now").textContent=prev.d==="W"?"INCOMING":"OUTGOING";
+      document.getElementById("sub").textContent=prev.d==="W"?"FLOODING WEST INTO SOUND":"EBBING EAST TO STRAIT";
+    }
+    if(next){
+      document.getElementById("nxt").textContent=fmt(next.t);
+      const mins=Math.round((next.t-now)/60000);
+      document.getElementById("cnt").textContent=`in ${Math.floor(mins/60)}h ${mins%60}m → ${next.d==="W"?"INCOMING":"OUTGOING"}`;
+    }
+    document.getElementById("list").innerHTML=ev.filter(x=>x.t>=now-1800000).slice(0,6).map(x=>`<div class="card"><div class="lbl">SLACK → ${x.d==="W"?"INCOMING":"OUTGOING"}</div><div class="val">${fmt(x.t)}</div><div class="sub">${x.d==="W"?"INCOMING (W)":"OUTGOING (E)"} - ${x.t.toLocaleDateString([],{weekday:'short',day:'numeric'})}</div></div>`).join("");
+  }else{
+    document.getElementById("dir").textContent="CAPE JACKSON STREAM";
+    document.getElementById("nlbl").textContent="NEXT TURN (EST.)";
+    if(prev){
+      document.getElementById("now").textContent=prev.d;
+      document.getElementById("sub").textContent=prev.sub+" (PICTON +2H10M)";
+    }
+    if(next){
+      document.getElementById("nxt").textContent=fmt(next.t);
+      const mins=Math.round((next.t-now)/60000);
+      document.getElementById("cnt").textContent=`in ${Math.floor(mins/60)}h ${mins%60}m → ${next.d}`;
+    }
+    document.getElementById("list").innerHTML=ev.filter(x=>x.t>=now-1800000).slice(0,6).map(x=>`<div class="card"><div class="lbl">TURN → ${x.d}</div><div class="val">${fmt(x.t)}</div><div class="sub">${x.d} - ${x.t.toLocaleDateString([],{weekday:'short',day:'numeric'})}</div></div>`).join("");
   }
-  document.getElementById("list").innerHTML=ev.filter(x=>x.t>=now-1800000).slice(0,6).map(x=>`<div class="card"><div class="lbl">${x.type} TIDE</div><div class="val">${x.v.toFixed(2)}m</div><div class="sub">${x.t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} - ${x.t.toLocaleDateString([],{weekday:'short',day:'numeric'})}</div></div>`).join("");
 }
 init();setInterval(render,60000);
 </script>

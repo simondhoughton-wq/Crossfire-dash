@@ -18,7 +18,7 @@ html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;backgroun
 .cell:last-child{border-right:none}
 .num{font-size:4.6rem;font-weight:900;line-height:.95;font-variant-numeric:tabular-nums}
 .sub{font-size:1.3rem;font-weight:800}
-.bar{display:grid;grid-template-columns:1.25fr 1.15fr 1.15fr 1.25fr .6fr;border-top:3px solid var(--bd)}
+.bar{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr .6fr;border-top:3px solid var(--bd)}
 button{padding:0 6px;white-space:nowrap;border:none;border-right:3px solid var(--bd);font-size:1.45rem;font-weight:900;background:var(--bt);color:var(--fg);display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.1}
 button:last-child{border-right:none}
 .pfx{font-size:.78rem;font-weight:800;color:var(--mt);letter-spacing:1px}
@@ -47,6 +47,7 @@ button:last-child{border-right:none}
     <button onclick="cyc()"><span class="pfx">MODE</span><span id="mod">COMPASS</span></button>
     <button onclick="cycPlt()"><span class="pfx">PILOT</span><span id="plt">---</span></button>
     <button onclick="cycPrf()"><span class="pfx">PROFILE</span><span id="prf">---</span></button>
+<button onclick="headToWind()"><span class="pfx">SAILS</span>INTO WIND</button>
     <button onclick="document.body.classList.toggle('night')">NIGHT</button>
   </div>
 </div>
@@ -95,6 +96,7 @@ function tog(){if(!ap.enabled&&ap.heading!=null)send("ap.heading_command",Math.r
 function cyc(){const ms=["compass","wind","true wind","gps"];send("ap.mode",ms[(ms.indexOf(ap.mode)+1)%4])}
 function cycPlt(){const list=ap.pilots.length?ap.pilots:["basic","wind","learning"];const i=list.indexOf(ap.pilot);send("ap.pilot",list[(i+1)%list.length])}
 function cycPrf(){if(!ap.profiles.length)return;const i=ap.profiles.indexOf(ap.profile);send("ap.profile",ap.profiles[(i+1)%ap.profiles.length])}
+function headToWind(){if(!confirm("Turn head-to-wind (0° AWA)?"))return;send("ap.mode","wind");send("ap.heading_command",0);if(!ap.enabled)send("ap.enabled",true)}
 const map={
   "navigation.speedOverGround":v=>$("sog").textContent=(v*KN).toFixed(1),
   "navigation.speedThroughWater":v=>$("stw").textContent=(v*KN).toFixed(1)

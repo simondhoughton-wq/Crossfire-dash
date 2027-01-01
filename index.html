@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Boat Launcher</title>
+<title>Crossfire Dash</title>
 <style>
-:root{--bg:#000;--card:#fff;--fg:#0a0a0a;--bd:#fff;--mt:#4a5568;--sh:#444}
+:root{--bg:#fff;--card:#fff;--fg:#0a0a0a;--bd:#cbd5e1;--mt:#4a5568;--sh:#94a3b8}
 body.dark{--bg:#000;--card:#111;--fg:#f8fafc;--bd:#334155;--mt:#94a3b8;--sh:#000}
 body.nke{--bg:#000;--card:#09090b;--fg:#fde047;--bd:#ca8a04;--mt:#eab308;--sh:#422006;--c1:#fde047;--c2:#fde047;--c3:#fde047;--c4:#fde047;--c5:#fde047;--c6:#fde047;--c7:#fde047;--c8:#fde047}
 body.night{--bg:#000;--card:#120000;--fg:#ff1e1e;--bd:#800;--mt:#b00;--sh:#500;--c1:#ff1e1e;--c2:#ff1e1e;--c3:#ff1e1e;--c4:#ff1e1e;--c5:#ff1e1e;--c6:#ff1e1e;--c7:#ff1e1e;--c8:#ff1e1e}
@@ -24,15 +24,15 @@ span{font-size:.82rem;font-weight:700;color:var(--mt);margin-top:2px}
 </style>
 </head>
 <body style="--c1:#008a20;--c2:#0066cc;--c3:#d97706;--c4:#0d9488;--c5:#6d28d9;--c6:#374151;--c7:#e11d48;--c8:#0284c7">
-<div class="hdr"><div><span style="color:#fff;font-size:1.05rem;margin:0">HELM LAUNCHER</span></div><div class="badges"><div class="bg" id="sk">SK: --</div><div class="bg" id="ap">AP: --</div><button class="tbtn" onclick="cycleTheme()">THEME</button><button class="tbtn nm" onclick="toggleNight()">NIGHT MODE</button><button class="tbtn" aria-label="Fullscreen" onclick="toggleFS()"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button></div></div>
-<a href="helm.html" style="--ac:var(--c1)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7m0 4v7M3 12h7m4 0h7m-15.4-6.4 5 5m2.8 2.8 5 5m0-12.8-5 5m-2.8 2.8-5 5"/></svg>HELM PILOT<span>Autopilot &amp; Wind</span></a>
+<div class="hdr"><div><span style="color:var(--fg);font-size:1.05rem;margin:0">CROSSFIRE DASH</span></div><div class="badges"><div class="bg" id="sk">SK: --</div><div class="bg" id="ap">AP: --</div><button class="tbtn" onclick="cycleTheme()">THEME</button><button class="tbtn nm" onclick="toggleNight()">NIGHT MODE</button><button class="tbtn" aria-label="Fullscreen" onclick="toggleFS()"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button></div></div>
+<a href="helm.html" style="--ac:var(--c1)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7m0 4v7M3 12h7m4 0h7m-15.4-6.4 5 5m2.8 2.8 5 5m0-12.8-5 5m-2.8 2.8-5 5"/></svg>PILOT<span>Autopilot &amp; Wind</span></a>
+<a id="fb" href="#" style="--ac:var(--c4)"><svg viewBox="0 0 24 24"><polygon points="1 6 8 3 16 6 23 3 23 18 16 21 8 18 1 21"/><line x1="8" y1="3" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="21"/></svg>FREEBOARD-SK<span>Chartplotter</span></a>
 <a href="mast.html" style="--ac:var(--c2)"><svg viewBox="0 0 24 24"><path d="M12 2v17M12 3l8 12H12M12 6 5 15h7M3 19h18l-2 3H5z"/></svg>MAST DISPLAY<span>Sailing Instruments</span></a>
 <a id="nu" href="#" style="--ac:var(--c3)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9"/></svg>PYPILOT NEW-UI<span>Signal K Visor</span></a>
-<a id="fb" href="#" style="--ac:var(--c4)"><svg viewBox="0 0 24 24"><polygon points="1 6 8 3 16 6 23 3 23 18 16 21 8 18 1 21"/><line x1="8" y1="3" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="21"/></svg>FREEBOARD-SK<span>Chartplotter</span></a>
-<a id="pw" href="#" style="--ac:var(--c5)"><svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>PYPILOT WEB<span>Gains &amp; Calibration</span></a>
-<a id="skl" href="#" style="--ac:var(--c6)"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg>SIGNAL K<span>Server &amp; Data</span></a>
 <a id="kp" href="tides.html" style="--ac:var(--c7)"><svg viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>TIDES<span>Picton LINZ 2027</span></a>
+<a id="skl" href="#" style="--ac:var(--c6)"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg>SIGNAL K<span>Server &amp; Data</span></a>
 <a id="sp" href="#" style="--ac:var(--c8)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>SKIP<span>Instrument Panel</span></a>
+<a id="pw" href="#" style="--ac:var(--c5)"><svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>PYPILOT WEB<span>Gains &amp; Calibration</span></a>
 <script>
 const themes=["day","dark","nke"];let curT=localStorage.getItem("idx_theme")||"day",isN=localStorage.getItem("idx_night")==="1";
 function applyT(){document.body.classList.remove("dark","nke","night");if(curT!=="day")document.body.classList.add(curT);if(isN)document.body.classList.add("night")}

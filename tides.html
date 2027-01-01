@@ -19,7 +19,7 @@ body.dark input,body.night input{color-scheme:dark}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;overflow-y:auto}
 .val{font-size:25px;font-weight:800;margin:4px 0}
 .sub{font-size:13px;color:var(--mut);font-weight:600}
-</style></head><body>
+.chart{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:4px 6px;height:135px;flex-shrink:0}@media(max-height:520px){.chart{height:112px}.hero,.card{padding:10px}.big{font-size:32px}}</style></head><body>
 <div class="top"><select class="loc" id="loc" onchange="setMode(this.value)">
 <option value="picton">PICTON (LINZ)</option>
 <option value="long">LONG ISLAND (LINZ)</option>
@@ -29,7 +29,7 @@ body.dark input,body.night input{color-scheme:dark}
 <option value="wgtn">WELLINGTON (LINZ)</option>
 <option value="mana">MANA MARINA (LINZ)</option>
 <option value="french">FRENCH PASS (LINZ)</option>
-</select><div style="display:flex;gap:6px"><button class="btn" style="padding:8px 12px" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})">FULL</button><button class="btn" style="padding:8px 12px" onclick="const c=document.body.classList;if(c.contains('night'))c.remove('night');else if(c.contains('dark')){c.remove('dark');c.add('night')}else c.add('dark')">THEME</button></div></div><div class="dbar"><button class="btn" style="padding:8px 14px" onclick="stepDay(-1)">◀</button><input type="date" id="dt" onchange="setDay(this.value)"><button class="btn on" id="b-now" style="padding:8px 12px" onclick="setDay('')">NOW</button><button class="btn" style="padding:8px 14px" onclick="stepDay(1)">▶</button></div><div class="hero"><div><div class="lbl" id="dir">LOADING...</div><div class="big" id="now">--.-m</div><div class="sub" id="sub">LINZ 2027-28</div></div><div style="text-align:right"><div class="lbl" id="nlbl">NEXT TURN</div><div class="val" id="nxt">--:--</div><div class="sub" id="cnt">---</div></div></div><div class="grid" id="list"></div><script>
+</select><div style="display:flex;gap:6px"><button class="btn" style="padding:8px 12px" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})">FULL</button><button class="btn" style="padding:8px 12px" onclick="const c=document.body.classList;if(c.contains('night'))c.remove('night');else if(c.contains('dark')){c.remove('dark');c.add('night')}else c.add('dark')">THEME</button></div></div><div class="dbar"><button class="btn" style="padding:8px 14px" onclick="stepDay(-1)">◀</button><input type="date" id="dt" onchange="setDay(this.value)"><button class="btn on" id="b-now" style="padding:8px 12px" onclick="setDay('')">NOW</button><button class="btn" style="padding:8px 14px" onclick="stepDay(1)">▶</button></div><div class="hero"><div><div class="lbl" id="dir">LOADING...</div><div class="big" id="now">--.-m</div><div class="sub" id="sub">LINZ 2027-28</div></div><div style="text-align:right"><div class="lbl" id="nlbl">NEXT TURN</div><div class="val" id="nxt">--:--</div><div class="sub" id="cnt">---</div></div></div><div class="chart"><svg id="chart" style="width:100%;height:100%;display:block"></svg></div><div class="grid" id="list"></div><script>
 let mode=localStorage.getItem("tideMode")||"picton",selDay="",D={picton:[],long:[],tory:[],jackson:[],strait:[],wgtn:[],mana:[],french:[]};
 const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 function parseCsv(txt,isTory){
@@ -62,6 +62,33 @@ render();
 function setMode(m){mode=m;localStorage.setItem("tideMode",m);document.getElementById("loc").value=m;render();}
 function setDay(v){const today=isoDay(new Date());selDay=(!v||v===today)?"":v;document.getElementById("dt").value=selDay||today;document.getElementById("b-now").classList.toggle("on",!selDay);render();}
 function stepDay(delta){const base=new Date((selDay||isoDay(new Date()))+"T12:00:00");base.setDate(base.getDate()+delta);setDay(isoDay(base));}
+function drawChart(ev,now){
+const svg=document.getElementById("chart"),W=svg.clientWidth||600,H=svg.clientHeight||130;
+svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+const isH=["picton","wgtn","long","mana"].includes(mode),t0=selDay?new Date(selDay+"T00:00:00").getTime():now.getTime()-72e5,t1=t0+864e5;
+const sub=ev.filter(x=>x.t>=t0-25e6&&x.t<=t1+25e6);if(sub.length<2){svg.innerHTML="";return;}
+const pts=[],N=96,px=34,w=W-px*2;let minV=99,maxV=-99;
+for(let i=0;i<=N;i++){
+const t=t0+(t1-t0)*i/N,j=sub.findIndex(x=>x.t>t);if(j<1)continue;
+const a=sub[j-1],b=sub[j],f=(t-a.t)/(b.t-a.t);
+const v=isH?a.v+(b.v-a.v)*(1-Math.cos(Math.PI*f))/2:Math.sin(Math.PI*f)*(["W","SW","WEST-GOING","NORTH WEST"].includes(a.d)?1:-1);
+if(v<minV)minV=v;if(v>maxV)maxV=v;pts.push({x:px+w*i/N,v,t});
+}
+if(!isH){minV=-1.4;maxV=1.4;}else{const p=(maxV-minV)*0.24||0.3;minV-=p;maxV+=p;}
+const yOf=v=>(H-16)-(H-34)*(v-minV)/(maxV-minV);
+let o=`<line x1="${px}" y1="${isH?H-16:yOf(0)}" x2="${W-px}" y2="${isH?H-16:yOf(0)}" stroke="var(--bdr)" stroke-width="1"/>`;
+if(!isH)o+=`<text x="6" y="15" fill="var(--mut)" font-size="10" font-weight="700">FLOOD</text><text x="6" y="${H-5}" fill="var(--mut)" font-size="10" font-weight="700">EBB</text>`;
+o+=`<path d="${pts.map((p,i)=>`${i?"L":"M"}${p.x.toFixed(1)},${yOf(p.v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--act)" stroke-width="3" stroke-linecap="round"/>`;
+ev.filter(x=>x.t>=t0&&x.t<=t1).forEach(e=>{
+const x=px+w*(e.t-t0)/(t1-t0),y=isH?yOf(e.v):yOf(0),hi=isH&&e.type==="High";
+const hh=String(e.t.getHours()).padStart(2,"0")+":"+String(e.t.getMinutes()).padStart(2,"0");
+o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="var(--txt)"/><text x="${x.toFixed(1)}" y="${(hi?y-8:y+14).toFixed(1)}" text-anchor="middle" fill="var(--txt)" font-size="11" font-weight="800">${isH?e.v.toFixed(1)+"m "+hh:hh}</text>`;
+});
+if(!selDay&&now>=t0&&now<=t1){
+const nx=px+w*(now-t0)/(t1-t0),np=pts.reduce((a,b)=>Math.abs(b.t-now)<Math.abs(a.t-now)?b:a);
+o+=`<line x1="${nx.toFixed(1)}" y1="8" x2="${nx.toFixed(1)}" y2="${H-12}" stroke="var(--txt)" stroke-dasharray="3 3" stroke-width="1.5"/><circle cx="${nx.toFixed(1)}" cy="${yOf(np.v).toFixed(1)}" r="5" fill="var(--act)" stroke="var(--card)" stroke-width="2"/>`;
+}
+svg.innerHTML=o;}
 function render(){
 const now=new Date(),fmt=t=>t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),ev=D[mode];
 const titles={picton:"LINZ 2027-28",long:"LINZ 2027-28",tory:"LINZ 2027-29",jackson:"PICTON +2H10M (EST.)",strait:"REF HW/LW WELLINGTON (EST.)",wgtn:"LINZ 2027-28",mana:"LINZ 2027-28",french:"LINZ 2027-29"};
@@ -105,7 +132,7 @@ document.getElementById("nxt").textContent=fmt(next.t);
 const mins=Math.round((next.t-now)/60000);
 document.getElementById("cnt").textContent=`in ${Math.floor(mins/60)}h ${mins%60}m -> ${mode==="tory"?(next.d==="W"?"INCOMING":"OUTGOING"):mode==="french"?(next.d==="SW"?"FLOODING (SW)":"EBBING (NE)"):next.d}`;
 }}
-const box=document.getElementById("list");box.innerHTML="";
+drawChart(ev,now);const box=document.getElementById("list");box.innerHTML="";
 (selDay?dayEv:ev.filter(x=>x.t>=now-1800000).slice(0,6)).forEach(x=>{
 const c=document.createElement("div");c.className="card";
 const dtStr=x.t.toLocaleDateString([],{weekday:'short',day:'numeric'});
@@ -116,5 +143,5 @@ c.innerHTML=`<div class="lbl">${lbl}</div><div class="val">${val}</div><div clas
 box.appendChild(c);
 });
 }
-document.getElementById("loc").value=mode;init();setInterval(render,60000);
+document.getElementById("loc").value=mode;init();window.addEventListener("resize",render);setInterval(render,60000);
 </script></body></html>

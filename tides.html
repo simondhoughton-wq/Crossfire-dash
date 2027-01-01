@@ -95,7 +95,7 @@ o+=`<line x1="${nx.toFixed(1)}" y1="18" x2="${nx.toFixed(1)}" y2="${H-15}" strok
 }
 window._ch={pts,yOf,px,w,W,H,isH,base:o};svg.innerHTML=o;}
 function rngInfo(ref,t){
-const a=D[ref],b={picton:[0.47,1.47],wgtn:[0.71,1.31],long:[0.47,1.47],mana:[0.71,1.31]}[ref]||[0.5,1.4];
+const a=D[ref],b={picton:[0.47,1.47],wgtn:[0.71,1.31],long:[0.47,1.47],mana:[0.15,1.4]}[ref]||[0.5,1.4];
 if(a.length<6)return{p:50,r:0,up:1};
 const avg=i=>(Math.abs(a[i].v-a[i-1].v)+Math.abs(a[i-1].v-a[i-2].v)+Math.abs(a[i-2].v-a[i-3].v)+Math.abs(a[i-3].v-a[i-4].v))/4;
 let i=a.findIndex(x=>x.t>=t);if(i<8)i=8;if(i>=a.length)i=a.length-1;
@@ -125,9 +125,7 @@ else if(mode==="picton"||mode==="wgtn"||mode==="long"||mode==="mana"){
 document.getElementById("nlbl").textContent="NEXT TIDE TURN";
 if(prev&&next){
 const f=(now-prev.t)/(next.t-prev.t),h=prev.v+(next.v-prev.v)*(1-Math.cos(Math.PI*f))/2;
-document.getElementById("now").textContent=h.toFixed(2)+"m";
-document.getElementById("dir").textContent=next.type==="High"?"RISING":"FALLING";
-document.getElementById("sub").textContent=mode==="long"?prev.flow:titles[mode];
+document.getElementById("dir").textContent=titles[mode];document.getElementById("now").textContent=next.type==="High"?"RISING":"FALLING";document.getElementById("sub").textContent=mode==="long"?`${h.toFixed(2)}m • ${prev.flow}`:`${h.toFixed(2)}m`;
 document.getElementById("nxt").textContent=fmt(next.t);const mins=Math.round((next.t-now)/60000);document.getElementById("cnt").textContent=`${next.type.toUpperCase()} ${next.v.toFixed(2)}m (in ${Math.floor(mins/60)}h ${mins%60}m)`;
 }}else{
 document.getElementById("dir").textContent=mode==="tory"?"TORY ENTRANCE STREAM":mode==="french"?"FRENCH PASS STREAM":mode==="strait"?"COOK STRAIT STREAM":"CAPE JACKSON STREAM";
@@ -141,7 +139,7 @@ document.getElementById("nxt").textContent=fmt(next.t);
 const mins=Math.round((next.t-now)/60000);
 document.getElementById("cnt").textContent=`in ${Math.floor(mins/60)}h ${mins%60}m -> ${mode==="tory"?(next.d==="W"?"INCOMING":"OUTGOING"):mode==="french"?(next.d==="SW"?"SW-GOING":"NE-GOING"):next.d}`;
 }}
-const ref={tory:"wgtn",strait:"wgtn",jackson:"wgtn",french:"picton"}[mode]||mode,ri=rngInfo(ref,selDay?new Date(selDay+"T12:00:00"):now);const p=Math.min(100,ri.p);document.getElementById("rl").textContent=ri.up?"NEAP":"SPRING";document.getElementById("rr").textContent=ri.up?"SPRING":"NEAP";document.getElementById("rbar").style.left=(ri.up?p:100-p)+"%";document.getElementById("rtxt").textContent=["picton","wgtn","long","mana"].includes(mode)?"("+ri.r.toFixed(2)+"m)":"";
+const ref={tory:"picton",strait:"picton",jackson:"picton",french:"picton"}[mode]||mode,ri=rngInfo(ref,selDay?new Date(selDay+"T12:00:00"):now);const p=Math.min(100,ri.p);document.getElementById("rl").textContent=ri.up?"NEAP":"SPRING";document.getElementById("rr").textContent=ri.up?"SPRING":"NEAP";document.getElementById("rbar").style.left=(ri.up?p:100-p)+"%";document.getElementById("rtxt").textContent=["picton","wgtn","long","mana"].includes(mode)?"("+ri.r.toFixed(2)+"m)":"";
 drawChart(ev,now);const box=document.getElementById("list");box.innerHTML="";
 (selDay?dayEv:ev.filter(x=>x.t>=now-1800000).slice(0,4)).forEach(x=>{
 const c=document.createElement("div");c.className="card";

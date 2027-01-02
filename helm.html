@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Helm</title><style>
 :root{--bg:#fff;--fg:#000;--bd:#000;--mt:#333;--bt:#eee;--au:#008a20;--af:#fff;--st:#d90000;--sf:#fff}
 body.dark{--bg:#000;--card:#111;--fg:#f8fafc;--bd:#334155;--mt:#94a3b8;--bt:#18181b;--au:#008a20;--af:#fff;--st:#d91616;--sf:#fff}
-body.nke{--bg:#000;--card:#09090b;--fg:#fde047;--bd:#ca8a04;--mt:#eab308;--bt:#18181b;--au:#fde047;--af:#000;--st:#422006;--sf:#fde047}
+
 body.night{--bg:#000;--fg:#ff1e1e;--bd:#800;--mt:#b00;--bt:#180000;--au:#ff1e1e;--af:#000;--st:#2a0000;--sf:#ff1e1e}
 *{box-sizing:border-box;user-select:none;font-family:sans-serif}
 html,body{margin:0;padding:0;width:100vw;height:100dvh;overflow:hidden;background:var(--bg);color:var(--fg)}
@@ -60,8 +60,8 @@ body.night .tbtn.nm{background:var(--fg);color:#000}
   </div>
 </div>
 <script>
-const themes=["day","dark","nke"];let curT=localStorage.getItem("helm_theme")||"day",isN=localStorage.getItem("helm_night")==="1";
-function applyT(){document.body.classList.remove("dark","nke","night");if(curT!=="day")document.body.classList.add(curT);if(isN)document.body.classList.add("night")}
+const themes=["day","dark"];let curT=localStorage.getItem("helm_theme")||"day",isN=localStorage.getItem("helm_night")==="1";
+function applyT(){document.body.classList.remove("dark","night");if(curT!=="day")document.body.classList.add(curT);if(isN)document.body.classList.add("night")}
 function cycleTheme(){curT=themes[(themes.indexOf(curT)+1)%themes.length];isN=false;localStorage.setItem("helm_theme",curT);localStorage.setItem("helm_night","0");applyT()}
 function toggleNight(){isN=!isN;localStorage.setItem("helm_night",isN?"1":"0");applyT()}
 function toggleFS(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}

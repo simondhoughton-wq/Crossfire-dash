@@ -271,3 +271,40 @@ body.dark .bar button:not(#eng),body.dark .ctrl button,body.dark .tbtn:not(.on){
 .bar button:not(#eng):active,.ctrl button:active,.tbtn:active{background:var(--au)!important;color:var(--af)!important}
 body.night .bar button:not(#eng),body.night .ctrl button,body.night .tbtn:not(.on){background:#1a0000!important;border-color:#ff1e1e!important}
 </style>
+<style>
+#selPop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:999;padding:16px}
+#selBox{background:var(--card);color:var(--fg);border:2px solid var(--bd);border-radius:16px;padding:14px;width:min(400px,92vw);max-height:82vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+#selTit{font-size:.95rem;font-weight:800;letter-spacing:1px;opacity:.75;text-align:center}
+#selList{display:flex;flex-direction:column;gap:8px}
+#selList button{padding:15px;border-radius:12px;border:1.5px solid #94a3b8;background:#e2e8f0;color:var(--fg);font-size:1.3rem;font-weight:900;text-transform:uppercase;cursor:pointer}
+#selList button.cur{background:var(--au)!important;color:var(--af)!important;border-color:var(--au)!important}
+body.dark #selList button{background:#262b33;border-color:#475569}
+body.night #selBox{background:#000;border-color:#ff1e1e;color:#ff1e1e}
+body.night #selList button{background:#1a0000;border-color:#ff1e1e;color:#ff1e1e}
+body.night #selList button.cur{background:#ff1e1e!important;color:#000!important}
+</style>
+<div id="selPop"><div id="selBox"><div id="selTit"></div><div id="selList"></div></div></div>
+<script>
+(function(){
+var pop=document.getElementById("selPop"),tit=document.getElementById("selTit"),lst=document.getElementById("selList");
+pop.addEventListener("click",function(e){if(e.target===pop)pop.style.display="none"});
+function openMenu(label,path,items,cur){
+tit.textContent=label;lst.innerHTML="";
+items.forEach(function(v){
+var b=document.createElement("button");b.textContent=v;
+if(String(v).toLowerCase()===String(cur||"").toLowerCase())b.className="cur";
+b.onclick=function(){send(path,v);pop.style.display="none"};
+lst.appendChild(b);
+});
+pop.style.display="flex";
+}
+document.querySelectorAll(".bar button").forEach(function(b){
+b.addEventListener("click",function(e){
+var t=b.textContent.toUpperCase();
+if(t.indexOf("MODE")>-1){e.stopImmediatePropagation();openMenu("SELECT MODE","ap.mode",(ap.modes&&ap.modes.length)?ap.modes:["compass","gps","wind","true wind"],ap.mode)}
+else if(t.indexOf("PILOT")>-1){e.stopImmediatePropagation();openMenu("SELECT PILOT","ap.pilot",(ap.pilots&&ap.pilots.length)?ap.pilots:(ap.pilot?[ap.pilot]:["basic","wind"]),ap.pilot)}
+else if(t.indexOf("PROFILE")>-1){e.stopImmediatePropagation();openMenu("SELECT PROFILE","profile",(ap.profiles&&ap.profiles.length)?ap.profiles:["0","1","2"],ap.profile)}
+},true);
+});
+})();
+</script>

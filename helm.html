@@ -81,8 +81,9 @@ function draw(){
   $("pill").className="pill "+(ap.enabled?"on":"off");
   $("eng").textContent=ap.enabled?"STANDBY":"ENGAGE AUTO";
   $("eng").className=ap.enabled?"on":"off";
-  $("hdg").textContent=ap.heading!=null?String(Math.round(ap.heading)).padStart(3,"0")+"\u00B0":"---";
-  $("cmd").textContent=ap.heading_command!=null?String(Math.round(ap.heading_command)).padStart(3,"0")+"\u00B0":"---";
+  const isW=ap.mode==="wind"||ap.mode==="true wind",fmtH=v=>{if(v==null)return"---";let a=Math.round(v)%360;if(a<0)a+=360;if(isW)return(a>180?a-360:a)+"\u00B0";return String(a).padStart(3,"0")+"\u00B0"};
+$("hdg").textContent=fmtH(ap.heading);
+$("cmd").textContent=fmtH(ap.heading_command);
 }
 const s=document.createElement("script");
 s.src=`http://${TP_IP}:8000/socket.io/socket.io.js`;

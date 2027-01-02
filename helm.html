@@ -69,7 +69,7 @@ const SK_IP="10.42.0.1", TP_IP="10.42.0.60", KN=1.943844;
 let ap={enabled:false,heading:null,heading_command:null,mode:"compass",pilot:"",pilots:[],profile:"",profiles:[]}, apOk=0, skOk=0, sock=null;
 const $=id=>document.getElementById(id);
 const conn=()=>{$("st").textContent=`AP:${apOk?"OK":"ERR"} | SK:${skOk?"OK":"ERR"}`};
-const fmtW=d=>{let a=Math.round(d);if(a>180)a-=360;return(a>0?"S ":a<0?"P ":"")+Math.abs(a)+"\u00B0"};
+const fmtW=d=>{let a=Math.round(d)%360;if(a<0)a+=360;return(a>180?a-360:a)+"\u00B0"};
 function draw(){
   const m=(ap.mode||"compass").toUpperCase();
   const pt=(ap.pilot||"").toUpperCase();

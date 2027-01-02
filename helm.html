@@ -67,7 +67,7 @@ function toggleNight(){isN=!isN;localStorage.setItem("helm_night",isN?"1":"0");a
 function toggleFS(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
 applyT();
 const SK_IP="10.42.0.1", TP_IP="10.42.0.60", KN=1.943844;
-let ap={enabled:false,heading:null,heading_command:null,mode:"compass",pilot:"",pilots:[],profile:"",profiles:[]}, apOk=0, skOk=0, sock=null;
+let ap={enabled:false,heading:null,heading_command:null,mode:"compass",pilot:"",pilots:[],profile:"",profiles:[],flags:"",imu_err:""}, apOk=0, skOk=0, sock=null;
 const $=id=>document.getElementById(id);
 const conn=()=>{$("st").textContent=`AP:${apOk?"OK":"ERR"} | SK:${skOk?"OK":"ERR"}`};
 const fmtW=d=>{let a=Math.round(d)%360;if(a<0)a+=360;return(a>180?a-360:a)+"\u00B0"};
@@ -90,7 +90,7 @@ const s=document.createElement("script");
 s.src=`http://${TP_IP}:8000/socket.io/socket.io.js`;
 s.onload=()=>{
   sock=io(`http://${TP_IP}:8000`,{transports:["websocket","polling"]});
-  sock.on("connect",()=>{apOk=1;conn();sock.emit("pypilot",'watch={"ap.enabled":0,"ap.heading":0.2,"ap.heading_command":0,"ap.mode":0,"ap.pilot":0,"ap.pilots":0,"ap.profile":0,"profiles":0,"wind.direction":0.25,"rudder.angle":0.25,"truewind.direction":0.25,"truewind.speed":0.5}')});
+  sock.on("connect",()=>{apOk=1;conn();sock.emit("pypilot",'watch={"ap.enabled":0,"ap.heading":0.2,"ap.heading_command":0,"ap.mode":0,"ap.pilot":0,"ap.pilots":0,"ap.profile":0,"profiles":0,"servo.flags":0,"imu.error":0,"wind.direction":0.25,"rudder.angle":0.25,"truewind.direction":0.25,"truewind.speed":0.5}')});
   sock.on("disconnect",()=>{apOk=0;conn()});
   sock.on("pypilot",msg=>{
     const d=typeof msg==="string"?JSON.parse(msg):msg;
@@ -102,6 +102,8 @@ s.onload=()=>{
     if("ap.pilots" in d && Array.isArray(d["ap.pilots"])) ap.pilots=d["ap.pilots"];
     if("ap.profile" in d) ap.profile=d["ap.profile"];
     if("profiles" in d && Array.isArray(d["profiles"])) ap.profiles=d["profiles"];
+if("servo.flags" in d) ap.flags=String(d["servo.flags"]||"");
+if("imu.error" in d) ap.imu_err=String(d["imu.error"]||"");
     if("wind.direction" in d&&d["wind.direction"]!=null)$("awa").textContent=fmtW(d["wind.direction"]);if("rudder.angle" in d&&d["rudder.angle"]!=null)$("rud").textContent=Math.round(d["rudder.angle"]);draw();
   });
 };
@@ -251,5 +253,21 @@ b.addEventListener("pointerdown",start);
 b.addEventListener("pointerup",stopServo);
 ["pointerleave","pointercancel","blur"].forEach(function(ev){b.addEventListener(ev,stopServo)});
 });
+})();
+</script>
+<style>
+@keyframes fltBlink{0%,100%{background:#d97706;color:#000;border-color:#000}50%{background:#dc2626;color:#fff;border-color:#fff}}
+.pill.fault{animation:fltBlink .9s infinite!important;letter-spacing:1.5px!important}
+body.night .pill.fault{animation:none!important;background:#ff1e1e!important;color:#000!important;border-color:#ff1e1e!important}
+</style>
+<script>
+(function(){
+var origTogT=window.togT;
+window.togT=function(){
+if(origTogT)origTogT();
+var p=document.getElementById("pill");
+if(window.tOn){p.innerHTML="<span>FAULT: OVERCURRENT</span>";p.className="pill fault";}
+else if(typeof draw==="function"){draw();}
+};
 })();
 </script>

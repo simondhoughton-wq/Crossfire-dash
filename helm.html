@@ -308,3 +308,17 @@ else if(t.indexOf("PROFILE")>-1){e.stopImmediatePropagation();openMenu("SELECT P
 });
 })();
 </script>
+<script>
+(function(){
+var wasConn=false,origDraw=window.draw;
+window.draw=function(){
+if(origDraw)origDraw();
+if(window.apOk){wasConn=true;return;}
+if(wasConn||ap.enabled){
+var p=document.getElementById("pill");
+p.innerHTML="<span>FAULT: TINYPILOT LOST</span>";
+p.className="pill fault";
+}
+};
+})();
+</script>

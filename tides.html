@@ -80,7 +80,7 @@ const a=sub[j-1],b=sub[j],f=(t-a.t)/(b.t-a.t);
 const v=isH?a.v+(b.v-a.v)*(1-Math.cos(Math.PI*f))/2:Math.sin(Math.PI*f)*(["W","SW","NW-GOING","NORTH WEST"].includes(a.d)?1:-1);
 if(v<minV)minV=v;if(v>maxV)maxV=v;pts.push({x:px+w*i/N,v,t});
 }
-if(!isH){minV=-1.4;maxV=1.4;}else{const p=(maxV-minV)*0.24||0.3;minV-=p;maxV+=p;}
+if(!isH){minV=-1.4;maxV=1.4;}else{const p=(maxV-minV)*0.34||0.35;minV-=p;maxV+=p;}
 const yOf=v=>(H-16)-(H-34)*(v-minV)/(maxV-minV);
 let o=`<line x1="${px}" y1="${isH?H-16:yOf(0)}" x2="${W-px}" y2="${isH?H-16:yOf(0)}" stroke="var(--bdr)" stroke-width="1"/>`;
 const fLbl={tory:["IN (W)","OUT (E)"],french:["SW-GOING","NE-GOING"],jackson:["NW-GOING","SE-GOING"],strait:["NORTH WEST","SOUTH EAST"]}[mode]||["FLOOD","EBB"];
@@ -89,7 +89,7 @@ o+=`<path d="${pts.map((p,i)=>`${i?"L":"M"}${p.x.toFixed(1)},${yOf(p.v).toFixed(
 ev.filter(x=>x.t>=t0&&x.t<=t1).forEach(e=>{
 const x=px+w*(e.t-t0)/(t1-t0),y=isH?yOf(e.v):yOf(0),hi=isH&&e.type==="High";
 const hh=String(e.t.getHours()).padStart(2,"0")+":"+String(e.t.getMinutes()).padStart(2,"0");
-o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="var(--txt)"/><text x="${x.toFixed(1)}" y="${(hi?y-8:y+14).toFixed(1)}" text-anchor="middle" fill="var(--txt)" font-size="11" font-weight="800" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">${isH?hh+" "+e.v.toFixed(1)+"m":hh}</text>`;
+const lx=x.toFixed(1),ly=(hi?y-19:y+13).toFixed(1),lbl=isH?`<tspan x="${lx}">${hh}</tspan><tspan x="${lx}" dy="12" font-size="10" fill="var(--mut)">${e.v.toFixed(1)}m</tspan>`:hh;o+=`<circle cx="${lx}" cy="${y.toFixed(1)}" r="4" fill="var(--txt)"/><text x="${lx}" y="${ly}" text-anchor="middle" fill="var(--txt)" font-size="11" font-weight="800" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">${lbl}</text>`;
 });
 if(!selDay&&now>=t0&&now<=t1){
 const nx=px+w*(now-t0)/(t1-t0),np=pts.reduce((a,b)=>Math.abs(b.t-now)<Math.abs(a.t-now)?b:a);

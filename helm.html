@@ -113,7 +113,22 @@ function tog(){if(!ap.enabled&&ap.heading!=null)send("ap.heading_command",Math.r
 function cyc(){const ms=["compass","wind","true wind","gps"];send("ap.mode",ms[(ms.indexOf(ap.mode)+1)%4])}
 function cycPlt(){const list=ap.pilots.length?ap.pilots:["basic","wind","learning"];const i=list.indexOf(ap.pilot);send("ap.pilot",list[(i+1)%list.length])}
 function cycPrf(){if(!ap.profiles.length)return;const i=ap.profiles.indexOf(ap.profile);send("ap.profile",ap.profiles[(i+1)%ap.profiles.length])}
-function headToWind(){if(!confirm("Turn head-to-wind (0° AWA)?"))return;send("ap.mode","wind");send("ap.heading_command",0);if(!ap.enabled)send("ap.enabled",true)}
+function headToWind(){
+  var pop=$("selPop"), tit=$("selTit"), lst=$("selList");
+  tit.textContent="TURN HEAD-TO-WIND (0\u00B0 AWA)?";
+  lst.innerHTML="";
+  [["CONFIRM",1],["CANCEL",0]].forEach(function(x){
+    var bt=document.createElement("button");
+    bt.textContent=x[0];
+    if(x[1]) bt.className="cur";
+    bt.onclick=function(){
+      pop.style.display="none";
+      if(x[1]){ send("ap.mode","wind"); send("ap.heading_command",0); if(!ap.enabled) send("ap.enabled",true); }
+    };
+    lst.appendChild(bt);
+  });
+  pop.style.display="flex";
+}
 const map={
   "navigation.speedOverGround":v=>$("sog").textContent=(v*KN).toFixed(1),
   "navigation.speedThroughWater":v=>$("stw").textContent=(v*KN).toFixed(1),

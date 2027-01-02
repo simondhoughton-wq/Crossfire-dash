@@ -35,7 +35,7 @@ body.night .tbtn.nm{background:var(--fg);color:#000}
 @media(max-height:500px){.hdr-r{top:6px;right:8px;gap:4px}.pill-bg,.tbtn{padding:2px 7px;font-size:.72rem}}
 </style></head><body>
 <div class="grid">
-  <div class="main" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})">
+  <div class="main">
     <div class="top-bar" onclick="event.stopPropagation()"><div class="hdr-l"><button id="tst" onclick="togT()">TEST</button><div class="pill-bg" id="st">AP:-- | SK:--</div></div><div id="pill" class="pill off"><span>STANDBY</span><span>COMPASS</span></div><div class="hdr-r" onclick="event.stopPropagation()"><button class="tbtn" onclick="location.href='http://'+TP_IP+':8000'">CONFIG</button><button class="tbtn" onclick="cycleTheme()">THEME</button><button class="tbtn nm" onclick="toggleNight()">NIGHT</button><button class="tbtn" aria-label="Fullscreen" onclick="toggleFS()"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button></div></div>
     
     <div class="row">

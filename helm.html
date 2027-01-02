@@ -260,3 +260,8 @@ b.addEventListener("pointerup",stopServo);
 .pill.fault{animation:fltBlink .9s infinite!important;letter-spacing:1.5px!important}
 body.night .pill.fault{animation:none!important;background:#ff1e1e!important;color:#000!important;border-color:#ff1e1e!important}
 </style>
+<style>
+.bar button,.ctrl button{border-width:1.5px 1.5px 4px!important;box-shadow:0 2px 4px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.18)!important;transition:transform .06s,border-bottom-width .06s}
+.bar button:active,.ctrl button:active{transform:translateY(2px);border-bottom-width:1.5px!important;box-shadow:none!important}
+body.night .bar button,body.night .ctrl button{box-shadow:none!important}
+</style>

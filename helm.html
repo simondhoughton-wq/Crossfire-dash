@@ -322,3 +322,32 @@ p.className="pill fault";
 };
 })();
 </script>
+<style>
+.st-dot{display:inline-flex!important;align-items:center;gap:5px}
+.st-dot::before{content:"";width:8px;height:8px;border-radius:50%;flex-shrink:0;background:#dc2626}
+.st-dot.st-ok::before{background:#16a34a}
+body.night .st-dot.st-ok::before{background:#ff1e1e}
+body.night .st-dot:not(.st-ok)::before{background:transparent;border:1.5px solid #ff1e1e}
+</style>
+<script>
+(function(){
+function syncDots(){
+document.querySelectorAll("span,div,button").forEach(function(el){
+if(el.children.length)return;
+var t=(el.textContent||"").trim();
+if(/^(AP|SK):[A-Z]+\s*\|\s*(AP|SK):[A-Z]+$/.test(t)){
+el.style.display="inline-flex";el.style.alignItems="center";
+el.innerHTML=t.split("|").map(function(p){
+p=p.trim();
+return '<span class="st-dot'+(p.indexOf("OK")>-1?' st-ok':'')+'">'+p+'</span>';
+}).join('<span style="opacity:.4;margin:0 5px">|</span>');
+}else if(t.indexOf("SK:")===0||t.indexOf("AP:")===0){
+el.classList.add("st-dot");
+el.classList.toggle("st-ok",t.indexOf("OK")>-1);
+}
+});
+}
+syncDots();
+new MutationObserver(syncDots).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
